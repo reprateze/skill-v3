@@ -1,0 +1,22 @@
+# Execuções: contêm transcrições, respostas do Gemini e documentos gerados
+execucao*/
+execucoes/
+
+# Transcrições reais ficam fora do repositório (as reuniões fictícias de teste estão em testes/ e demo/)
+Transcricao*.txt
+*.vtt
+*.docx
+
+# Pacote gerado para levar ao Windows
+dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

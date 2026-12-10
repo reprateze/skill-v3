@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""
+demo.py — o fluxo inteiro com o Gemini web, sem digitar comando a cada etapa.
+
+    python demo.py nova REUNIAO.txt [--nome "Nome"]   começa uma análise e fica acompanhando (modo ao vivo)
+    python demo.py exemplo                            começa com a reunião de exemplo (participantes e sigilosos prontos)
+    python demo.py                                    volta a acompanhar a análise atual (depois de um Ctrl+C)
+    python demo.py onde                               mostra onde parou e copia de novo o pedido
+    python demo.py gravada                            plano B: usa a resposta gravada do turno atual (só na reunião de exemplo)
+    python demo.py ARQUIVO...                         processa arquivos de resposta e sai (sem acompanhar)
+
+O fluxo tem uma conversa no Gemini, em três turnos (a IA lê a reunião uma vez):
+  1. Privacidade (no computador): você preenche o papel de cada pessoa e os termos sigilosos; o script anonimiza.
+  2. Turno 1: conversa NOVA, cole o pedido, arraste os anexos e baixe o arquivo que o Gemini gerar.
+  3. Turnos 2 e 3: na MESMA conversa, cole o pedido e baixe o arquivo.
+O demo.py fica de olho na pasta de downloads: cada arquivo baixado é conferido na hora (resolvedor + validador).
+  - Reprovou: a correção fica copiada; cole na MESMA conversa e baixe o arquivo novo.
+  - O Gemini respondeu só em texto, sem arquivo: clique em copiar na resposta e aperte Enter no terminal.
+No fim, o documento é montado por script e abre sozinho.
+
+A análise atual fica em execucoes/.atual.
+"""
+
+import hashlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+sys.path.insert(0, str(RAIZ))
+from sistema import abrir, copiar, pasta_downloads, preparar_terminal, esperar_enter  # noqa: E402
+import sistema  # noqa: E402
+PASSO = RAIZ / "gemini" / "passo.py"
+EXECUCOES = RAIZ / "execucoes"
+ATUAL = EXECUCOES / ".atual"
+DEMO = RAIZ / "demo"
+
+HABILIDADE = "requisitos-extracao"
+PEDIDOS = {
+    1: f"@{HABILIDADE} Extraia os requisitos desta reunião. Turno 1: contexto, objetivo, requisitos e pendências.",
+    2: "Turno 2: agora os critérios de aceite de todos os requisitos do turno 1.",
+    3: "Turno 3: agora o escopo e a cobertura do roteiro.",
+}
+NOMES = {"privacidade": "Privacidade", 1: "Turno 1: requisitos", 2: "Turno 2: critérios", 3: "Turno 3: escopo",
+         "fim": "Documento"}
+EXTENSOES = {".md", ".json", ".txt"}
+
+AO_VIVO = False  # muda as instruções: no modo ao vivo não se digita comando
+
+
+class Parar(Exception):
+    """Mensagem para quem está usando. Fora do modo ao vivo encerra; no modo ao vivo só avisa e continua."""
+
+
+# ------------------------------------------------------------------ cores (só se for terminal)
+
+def _cor(codigo):
+    return (lambda t: f"\033[{codigo}m{t}\033[0m") if sys.stdout.isatty() else (lambda t: t)
+
+
+VERDE, VERMELHO, AMARELO, AZUL, NEGRITO, CINZA = (_cor(c) for c in ("32", "31", "33", "36", "1", "2"))
+
+
+def colar():
+    texto = sistema.colar()
+    if texto is None:
+        raise Parar("Não consegui ler a área de transferência"
+                    + ("." if sistema.WINDOWS else " (precisa de wl-paste ou xclip)."))
+    return texto
+
+
+# ------------------------------------------------------------------ estado
+
+def pasta_atual():
+    if not ATUAL.exists():
+        raise Parar("Nenhuma análise começada. Rode: python demo.py nova REUNIAO.txt")
+    p = Path(ATUAL.read_text(encoding="utf-8").strip())
+    if not p.exists():
+        raise Parar(f"A pasta {p} não existe mais. Comece de novo: python demo.py nova REUNIAO.txt")
+    return p
+
+
+def etapa_atual(p):
+    """Deduz a etapa pelos arquivos (o passo.py só deixa na pasta o que passou na conferência)."""
+    if not (p / "privado" / "mapa.json").exists():
+        return "privacidade"
+    for n in (1, 2, 3):
+        if not (p / f"turno-{n}.json").exists():
+            return n
+    return "fim"
+
+
+def progresso(p, etapa):
+    seq = ["privacidade", 1, 2, 3, "fim"]
+    atual = seq.index(etapa)
+    itens = []
+    for i, e in enumerate(seq):
+        if i < atual or (e == "fim" and etapa == "fim"):
+            itens.append(VERDE("[ok] " + NOMES[e]))
+        elif i == atual:
+            itens.append(NEGRITO(AZUL("[>>] " + NOMES[e])))
+        else:
+            itens.append(CINZA("[  ] " + NOMES[e]))
+    return "  ".join(itens)
+
+
+def instruir(p, abrir_pasta=True):
+    """Mostra o que fazer agora e deixa o pedido copiado."""
+    etapa = etapa_atual(p)
+    print("\n" + "-" * 70)
+    print(progresso(p, etapa))
+    print()
+    if etapa == "fim":
+        docx = p / "levantamento-requisitos.docx"
+        print(VERDE(NEGRITO("PRONTO: documento de requisitos gerado e conferido.")))
+        print(f"   {p / 'levantamento-requisitos.md'}")
+        if docx.exists():
+            print(f"   {docx}")
+        print(f"   Revisão do analista: {p / 'revisao.md'}")
+        print(f"   Conferência: {p / 'validacao.md'}")
+        reais = p / "levantamento-requisitos-nomes-reais.md"
+        if reais.exists():
+            print(f"   Com os nomes reais (só para uso interno): {reais}")
+        return
+    if etapa == "privacidade":
+        print(NEGRITO("PRIVACIDADE: você preenche, no computador. Nada foi enviado ao Gemini ainda."))
+        print("   1. participantes.md: troque cada 'A confirmar' pelo papel da pessoa, ex.: Diretor Comercial (Empresa X)")
+        print("   2. sigilosos.txt: tire o '# ' das sugestões que forem sigilosas (empresas, clientes, pessoas de fora)")
+        print("      e acrescente o que faltar. Nome de sistema que a análise precisa (ex.: SAP) normalmente fica.")
+        print("   " + ("Os dois arquivos foram abertos. Edite, salve e aperte Enter aqui."
+                       if AO_VIVO else "Depois rode: python demo.py"))
+        return
+    n = etapa
+    txt = PEDIDOS[n]
+    copiou = copiar(txt)
+    print(NEGRITO(f"GEMINI, {NOMES[n].upper()}"))
+    if n == 1:
+        print(f"   1. Gemini: conversa NOVA, Ctrl+V {'(pedido já copiado)' if copiou else ''}")
+        print(f"        {AZUL(txt)}")
+        envio = p / "enviar"
+        print(f"   2. Arraste os arquivos da janela que abriu: {', '.join(a.name for a in sorted(envio.iterdir()))}")
+        if abrir_pasta:
+            abrir(envio)
+    else:
+        print(f"   1. Na MESMA conversa do turno 1, Ctrl+V {'(pedido já copiado)' if copiou else ''}")
+        print(f"        {AZUL(txt)}")
+        print("   2. Nada para anexar: o Gemini já leu a reunião no turno 1.")
+    print("   3. " + ("Baixe o arquivo que o Gemini gerar (ou copie a resposta e aperte Enter). O resto é comigo."
+                    if AO_VIVO else "Copie a resposta do Gemini e rode: python demo.py"))
+
+
+# ------------------------------------------------------------------ comandos
+
+def nova(args, exemplo=False):
+    if not args:
+        raise Parar("Uso: python demo.py nova REUNIAO.txt [--nome \"Nome da reunião\"]")
+    transcricao = Path(args[0]).expanduser().resolve()
+    if not transcricao.exists():
+        raise Parar(f"Arquivo não encontrado: {transcricao}")
+    nome = args[args.index("--nome") + 1] if "--nome" in args else transcricao.stem
+    slug = re.sub(r"[^\w\-]+", "-", nome.lower()).strip("-")[:60] or "analise"
+    p = EXECUCOES / slug
+    if p.exists():
+        if not exemplo:
+            raise Parar(f"Já existe {p}.\nApague a pasta {p.relative_to(RAIZ)} ou use outro --nome.")
+        shutil.rmtree(p)  # a reunião de exemplo recomeça do zero a cada demonstração
+    r = subprocess.run([sys.executable, "-X", "utf8", str(PASSO), "0", str(transcricao), "--nome", nome, "--pasta", str(p)],
+                       cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        print(r.stdout + r.stderr)
+        raise Parar("A etapa 0 falhou (veja acima).")
+    ok = r.stdout.splitlines()[0] if r.stdout else ""
+    print(VERDE("[ok] Etapa 0 (script): ") + ok.replace("OK: ", "").split(" Saída em")[0])
+    if exemplo:
+        shutil.copy(DEMO / "participantes.md", p / "participantes.md")
+        shutil.copy(DEMO / "sigilosos.txt", p / "sigilosos.txt")
+        (p / ".exemplo").write_text("ok\n", encoding="utf-8")
+        print(CINZA("   (reunião de exemplo: participantes.md e sigilosos.txt já vêm preenchidos; confira e aperte Enter)"))
+    EXECUCOES.mkdir(exist_ok=True)
+    ATUAL.write_text(str(p), encoding="utf-8")
+    return p
+
+
+def privacidade(p):
+    faltam = re.findall(r"^\|\s*([^|]+?)\s*\|\s*\d+\s*\|\s*A confirmar\s*\|",
+                        (p / "participantes.md").read_text(encoding="utf-8"), re.M)
+    if faltam:
+        raise Parar(f"Falta o papel de: {', '.join(faltam)} (participantes.md). Preencha, salve e "
+                    + ("aperte Enter de novo." if AO_VIVO else "rode python demo.py de novo."))
+    cod, saida = rodar_passo(p, ["anonimizar"])
+    if cod != 0:
+        raise Parar("A anonimização falhou (veja acima).")
+    print(VERDE("[ok] Transcrição anonimizada no seu computador. Os originais ficaram em privado/ (nunca anexe)."))
+    instruir(p)
+
+
+def rodar_passo(p, args):
+    r = subprocess.run([sys.executable, "-X", "utf8", str(PASSO)] + args + ["--pasta", str(p)],
+                       cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    saida = r.stdout + r.stderr
+    # mostra só o resultado da conferência; as instruções de "próximo passo" quem dá é o demo.py
+    for linha in saida.splitlines():
+        if linha.startswith((">>> PRÓXIMO", ">>> PRONTO", "!!!", ">>> PRIVACIDADE")):
+            break
+        if "passo.py" in linha or not linha.strip():
+            continue
+        if linha.startswith("Resolvedor") and ("OK: 0 " in linha or "não resolvidas" in linha):
+            continue  # 0 = turno sem trechos novos; "não resolvidas" = a lista de problemas aparece logo abaixo
+        linha = re.sub(r"Resolvedor: OK: (\d+) evidências resolvidas.*", r"\1 citações ligadas a falas reais da reunião", linha)
+        linha = re.sub(r"Validador \(([^)]*)\): (Resultado: )?", r"Conferência (\1): ", linha)
+        linha = re.sub(r"Revisão: OK: (\d+) fala\(s\)-chave sem citação, (\d+) termo\(s\) a verificar.*",
+                       r"Revisão do analista: \1 fala(s) importante(s) sem citação e \2 termo(s) a verificar (revisao.md)",
+                       linha)
+        print("   " + linha.strip())
+    return r.returncode, saida
+
+
+def processar(p, arquivos):
+    etapa = etapa_atual(p)
+    if etapa == "fim":
+        instruir(p)
+        return
+    if etapa == "privacidade":
+        privacidade(p)
+        return
+
+    arquivos = [Path(a).expanduser() for a in arquivos]  # "~/..." entre aspas não é expandido pelo shell
+    faltando = [str(a) for a in arquivos if not a.is_file()]
+    if faltando:
+        raise Parar("Arquivo não encontrado: " + ", ".join(faltando)
+                    + "\nDica: digite o começo do nome e aperte Tab para o terminal completar.")
+    textos = [a.read_text(encoding="utf-8") for a in arquivos] if arquivos else [colar()]
+    texto = "\n\n".join(textos)
+    if not texto.strip():
+        raise Parar("A resposta está vazia. Copie (ou baixe) a resposta do Gemini e tente de novo.")
+    if texto.strip() in PEDIDOS.values():
+        raise Parar("O que está copiado é o PEDIDO. Cole no Gemini, depois copie a RESPOSTA dele.")
+    if texto.startswith("O script local apontou problemas"):
+        raise Parar("O que está copiado é a CORREÇÃO. Cole na mesma conversa do Gemini e pegue a resposta nova.")
+    marca = hashlib.sha1(texto.encode()).hexdigest()
+    ultimo = p / ".demo-ultimo"
+    if ultimo.exists() and ultimo.read_text() == marca:
+        raise Parar("Essa resposta já foi processada. Pegue a resposta nova do Gemini.")
+    ultimo.write_text(marca)
+
+    # resposta em pedaços (o Gemini escreveu CONTINUA): guarda e espera o resto
+    pedacos = p / "pedacos"
+    pedacos.mkdir(exist_ok=True)
+    for t in textos:
+        (pedacos / f"{len(list(pedacos.iterdir())) + 1:02d}.txt").write_text(t, encoding="utf-8")
+    todos = sorted(str(x) for x in pedacos.iterdir())
+    ultima_linha = (texto.strip().splitlines() or [""])[-1].strip().strip("*`")
+    if ultima_linha == "CONTINUA":
+        print(AMARELO(f"[..] Pedaço {len(todos)} guardado (o Gemini escreveu CONTINUA)."))
+        print("   No Gemini, mande \"continue\" e pegue a próxima parte da resposta.")
+        return
+
+    nomes = ", ".join(a.name for a in arquivos) if arquivos else "resposta copiada"
+    print(f"\n{NOMES[etapa]}: recebi {nomes}. Conferindo...")
+    cod, saida = rodar_passo(p, [str(etapa)] + todos)
+    shutil.rmtree(pedacos)
+
+    if "!!! Deu erro" in saida:
+        problemas = [l for l in (p / "correcao.txt").read_text(encoding="utf-8").splitlines()
+                     if l.startswith(("- ", "| ERRO", "Faltou", "O JSON", "Não achei"))]
+        print(VERMELHO(NEGRITO("[ERRO] A conferência reprovou:")))
+        for l in problemas[:8]:
+            print(VERMELHO("   " + l))
+        if len(problemas) > 8:
+            print(VERMELHO(f"   ... e mais {len(problemas) - 8}"))
+        print("\n   A mensagem de correção JÁ ESTÁ COPIADA: Ctrl+V na MESMA conversa do Gemini.")
+        print("   " + ("Depois baixe o arquivo corrigido." if AO_VIVO else "Depois pegue a resposta nova e rode python demo.py."))
+        return
+    if cod != 0:
+        raise Parar("O passo.py falhou (veja a mensagem acima).")
+    print(VERDE("[ok] Passou na conferência."))
+    instruir(p)
+
+
+def gravada(p):
+    """Plano B da demonstração: resposta real do Gemini gravada para a reunião de exemplo."""
+    if not (p / ".exemplo").exists():
+        raise Parar("As respostas gravadas são só da reunião de exemplo (python demo.py exemplo).")
+    etapa = etapa_atual(p)
+    if etapa not in (1, 2, 3):
+        raise Parar("Não há resposta gravada para esta etapa." if etapa != "fim" else "A análise já terminou.")
+    print(AMARELO(f"[gravada] Usando a resposta gravada do turno {etapa} (demo/gravadas/turno-{etapa}.txt)."))
+    processar(p, [DEMO / "gravadas" / f"turno-{etapa}.txt"])
+
+
+# ------------------------------------------------------------------ modo ao vivo
+
+def foto(pasta):
+    out = {}
+    for f in pasta.iterdir():
+        try:
+            if f.is_file():
+                st = f.stat()
+                out[f] = (st.st_mtime, st.st_size)
+        except FileNotFoundError:
+            pass  # arquivo temporário do navegador que sumiu no meio
+    return out
+
+
+def ao_vivo(p):
+    global AO_VIVO
+    AO_VIVO = True
+    downloads = pasta_downloads()
+    visto = foto(downloads)  # o que já estava lá antes não conta
+    instruir(p)
+    print(CINZA(f"\n   (acompanhando {downloads} · Enter = usar a resposta copiada · Ctrl+C = sair)"))
+    privacidade_aberta = False
+    vista = etapa_atual(p)
+    while True:
+        etapa = etapa_atual(p)
+        if etapa != vista:  # avançou por fora (ex.: "python demo.py gravada" em outro terminal)
+            instruir(p, abrir_pasta=False)
+            vista = etapa
+        if etapa == "fim":
+            docx = p / "levantamento-requisitos.docx"
+            abrir(docx if docx.exists() else p / "levantamento-requisitos.md")
+            return
+        if etapa == "privacidade" and not privacidade_aberta:
+            abrir(p / "participantes.md")
+            abrir(p / "sigilosos.txt")
+            privacidade_aberta = True
+
+        tecla = esperar_enter(1.0)
+        if tecla is None:  # entrada fechada
+            return
+        if tecla:
+            try:
+                processar(p, [])  # na privacidade confere o preenchimento; nos turnos usa o que está copiado
+            except Parar as e:
+                print(AMARELO(f"[!] {e}"))
+            visto, vista = foto(downloads), etapa_atual(p)
+            continue
+        if etapa == "privacidade":
+            continue
+
+        agora = foto(downloads)
+        novos = [f for f, (m, s) in agora.items()
+                 if visto.get(f) != (m, s) and s > 0 and f.suffix.lower() in EXTENSOES]
+        if not novos:
+            visto = dict(agora)
+            continue
+        time.sleep(0.8)  # espera o navegador terminar de gravar
+        depois = foto(downloads)
+        if any(depois.get(f) != agora[f] for f in novos):
+            continue  # ainda gravando; olha de novo no próximo ciclo
+        try:
+            processar(p, sorted(novos, key=lambda f: agora[f][0]))
+        except Parar as e:
+            print(AMARELO(f"[!] {e}"))
+        visto, vista = foto(downloads), etapa_atual(p)
+
+
+# ------------------------------------------------------------------ entrada
+
+def main():
+    preparar_terminal()
+    args = sys.argv[1:]
+    try:
+        if args and args[0] in ("-h", "--help", "ajuda"):
+            print(__doc__)
+        elif args and args[0] == "nova":
+            ao_vivo(nova(args[1:]))
+        elif args and args[0] == "exemplo":
+            ao_vivo(nova([str(DEMO / "reuniao-exemplo.txt"), "--nome", "Painel de Ruptura de Estoque"], exemplo=True))
+        elif args and args[0] == "onde":
+            instruir(pasta_atual())
+        elif args and args[0] == "gravada":
+            gravada(pasta_atual())
+        elif args:
+            processar(pasta_atual(), args)
+        else:
+            ao_vivo(pasta_atual())
+    except Parar as e:
+        sys.exit(str(e))
+    except KeyboardInterrupt:
+        print("\nParei de acompanhar. Para continuar de onde parou: python demo.py")
+
+
+if __name__ == "__main__":
+    main()

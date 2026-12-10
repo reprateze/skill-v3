@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""
+buscar_pontos_chave.py — rede de segurança para o analista: falas importantes que nenhum item citou.
+
+A IA lê a reunião uma vez. Para não depender só dela, este script procura, sem IA, as falas com número,
+prazo/data, negação forte ou decisão que NENHUM item do requisitos.json usou como evidência, e grava a lista
+em revisao.md, das mais fortes (mais sinais, negação e número primeiro) para as mais fracas. O analista passa
+os olhos nela antes de aprovar o documento. Não volta para a IA: é revisão humana, sem conversa extra.
+
+Uso:  python buscar_pontos_chave.py --transcricao saida/transcricao.md --json requisitos.json [--saida revisao.md]
+Sem dependências externas.
+"""
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+RE_BLOCO = re.compile(r"^\[(T-\d{3,4})\](?: \[([^\]]*)\])? ([^:\n]+): (.*)$", re.M)
+RE_ID = re.compile(r"\bT-\d{3,4}\b")
+
+NUM = (r"dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|"
+       r"dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|"
+       r"duzent\w+|trezent\w+|quatrocent\w+|quinhent\w+|mil|milhão|milhões|metade|dobro")
+SINAIS = {
+    "número": re.compile(rf"\d|\b({NUM})\b|por cento|%", re.I),
+    "prazo/data": re.compile(
+        r"\baté (o |a )?(dia|segunda|terça|quarta|quinta|sexta|sábado|domingo|amanhã|fim|final)|"
+        r"\b(segunda|terça|quarta|quinta|sexta)(-feira)?\b|\bsemana\b|\bmês\b|\bhoras?\b|\bminutos?\b|"
+        r"\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b|\bprazo",
+        re.I),
+    "negação": re.compile(r"\b(nunca|jamais|proibid\w*|nenhum\w*|nem)\b|"
+                          r"\bnão (pode|vai|deve|tem|precisa|entra|quero|aceita|bloqueia|mostra)\b", re.I),
+    "decisão": re.compile(r"\b(fechado|combinado|decidid\w*|registr\w+|pendência|fase dois|fase 2|mvp|"
+                          r"fica (como|pra|para|registrado|assim|definido)|entra no|sai do|obrigatóri\w*|sempre)\b",
+                          re.I),
+}
+MIN_CARACTERES = 20  # "Fechado." sozinho não diz o quê: o assunto está na fala vizinha
+LIMITE = 40          # a lista mostra as mais fortes; o total aparece no topo
+PESO = {"negação": 3, "número": 3, "prazo/data": 2, "decisão": 2}
+
+
+def sinais(fala):
+    return [nome for nome, rx in SINAIS.items() if rx.search(fala)]
+
+
+def nao_citadas(transcricao: Path, dados: dict):
+    citados = set(RE_ID.findall(json.dumps(dados, ensure_ascii=False)))
+    pontos = []
+    for m in RE_BLOCO.finditer(transcricao.read_text(encoding="utf-8")):
+        bid, hora, falante, fala = m.groups()
+        if bid in citados or len(fala) < MIN_CARACTERES:
+            continue
+        s = sinais(fala)
+        if s:
+            pontos.append((sum(PESO[x] for x in s), bid, hora or "", falante, fala, s))
+    pontos.sort(key=lambda p: (-p[0], int(p[1].split("-")[1])))
+    return pontos
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--transcricao", default="saida/transcricao.md")
+    ap.add_argument("--json", default="requisitos.json")
+    ap.add_argument("--saida", default="revisao.md")
+    a = ap.parse_args()
+    dados = json.loads(Path(a.json).read_text(encoding="utf-8"))
+    pontos = nao_citadas(Path(a.transcricao), dados)
+    termos = [p for p in dados.get("pendencias", []) if p.get("tipo") == "Termo a verificar"]
+    o = ["# Revisão do analista", "",
+         "## Termos que podem ser erro de transcrição", ""]
+    o += [f"- {p.get('descricao', '')}" for p in termos] or ["- Nenhum termo marcado pela IA."]
+    o += ["", "## Falas importantes que nenhum item citou", "",
+          f"{len(pontos)} fala(s) com número, prazo, negação ou decisão não aparecem em nenhum item. "
+          "Confira se alguma traz regra, valor ou pendência que ficou de fora"
+          + (f" (abaixo, as {LIMITE} mais fortes)." if len(pontos) > LIMITE else "."), ""]
+    if pontos:
+        o += ["| Fala | Horário | Quem | Sinais | Texto |", "|---|---|---|---|---|"]
+        o += [f"| {b} | {h} | {q} | {', '.join(s)} | {f.replace('|', '/')} |" for _, b, h, q, f, s in pontos[:LIMITE]]
+    Path(a.saida).write_text("\n".join(o) + "\n", encoding="utf-8")
+    print(f"OK: {len(pontos)} fala(s)-chave sem citação, {len(termos)} termo(s) a verificar. Gravado em {a.saida}")
+
+
+if __name__ == "__main__":
+    main()

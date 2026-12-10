@@ -1,0 +1,868 @@
+ARQUIVO: turno-1.json
+```json
+{
+  "turno": 1,
+  "demanda": "Painel de Ruptura de Estoque",
+  "demanda_de_dados": true,
+  "contexto": [
+    {
+      "topico": "Cenário atual e processo manual",
+      "descricao": "A <EMPRESA_CLIENTE> opera 120 lojas divididas em duas regionais (Norte e Sul). Atualmente, o indicador de ruptura de estoque é apurado semanalmente, toda segunda-feira, em uma planilha pesada montada pela área de Supply Chain por meio do cruzamento do relatório de estoque do ERP Nexus com o cadastro de produtos e as vendas, processo que consome quase um dia inteiro e registra taxa atual em torno de 4,5%, considerada alta para o setor.",
+      "evidencias": [
+        {
+          "trecho": "A gente tem cento e vinte lojas, divididas em duas regionais, a Norte e a Sul. Hoje a ruptura é medida numa planilha que o Supply Chain, responsável pela planilha de ruptura monta toda segunda-feira, e ela tá em torno de quatro e meio por cento, o que é alto pro setor."
+        },
+        {
+          "trecho": "Eu tiro o relatório de estoque do Nexus, que é o nosso ERP, cruzo com o cadastro de produtos e com as vendas. Levo quase um dia inteiro."
+        }
+      ]
+    },
+    {
+      "topico": "Objetivo do projeto e escopo solicitado",
+      "descricao": "Substituir a apuração manual em planilha pelo cálculo diário do indicador de ruptura no Data Lake e sua visualização em painel no Interact, segmentado por loja, região, categoria e curva ABC, incluindo a listagem dos produtos em ruptura para cobrança de reposição. Na primeira fase entra apenas o indicador de ruptura nas lojas; o cálculo de venda perdida (média de venda dos últimos 28 dias vezes os dias em ruptura) foi postergado para a segunda fase, e ruptura no CD, ruptura no e-commerce e previsão de demanda estão fora do escopo do projeto.",
+      "evidencias": [
+        {
+          "trecho": "Tirar isso da planilha. Calcular no Data Lake, todo dia, e mostrar no Interact, por loja, por região, por categoria e por curva ABC. E eu quero ver a lista dos produtos em ruptura, pra cobrar a reposição."
+        },
+        {
+          "trecho": "Não, deixa pra segunda fase. Primeiro o indicador certo."
+        },
+        {
+          "trecho": "Não entra. O CD tem indicador próprio, e o e-commerce é outro time. Previsão de demanda também não é desse projeto."
+        }
+      ]
+    },
+    {
+      "topico": "Metas do indicador",
+      "descricao": "A meta geral definida para a ruptura de estoque é ficar abaixo de 3%, e a meta específica para os itens classificados na curva A (calculada por loja) é ficar abaixo de 2%.",
+      "evidencias": [
+        {
+          "trecho": "Meta geral é abaixo de 3%. Pra curva A, abaixo de 2%."
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "topico": "Prazo desejado e horizonte histórico",
+      "descricao": "A gestão de Supply Chain deseja o painel entregue até o fim de fevereiro de 2027, antes da convenção de gerentes em março, com visualização de 12 meses de histórico. Sem a carga histórica anterior a março de 2026 o prazo é viável; com os 12 meses, a entrega depende da disponibilidade e extração de histórico do ERP Nexus.",
+      "evidencias": [
+        {
+          "trecho": "Mas eu quero ver 12 meses no painel."
+        },
+        {
+          "trecho": "E prazo: eu queria o painel até o fim de fevereiro de 2027. Em março tem a convenção de gerentes."
+        },
+        {
+          "trecho": "Sem a carga histórica dá. Com os 12 meses, depende do Nexus."
+        }
+      ]
+    }
+  ],
+  "objetivo": {
+    "levantamento": "Localizar na camada Bronze do Data Lake a tabela e o campo de origem do estoque reservado para pedidos de e-commerce com retirada na loja. Avaliar a viabilidade técnica, granularidade (diária versus mensal) e prazo separado para a carga histórica de 12 meses de estoque do ERP Nexus anterior a março de 2026. Confirmar o limite numérico de linhas por consulta do conector do Interact frente à volumetria estimada de quase 1 milhão de linhas por dia na tabela detalhada. Confirmar o prazo exato em dias de retenção quente na camada Bronze de estoque antes da migração para armazenamento frio. Fechar as definições de negócio e dependências operacionais pendentes: janela móvel do mix (60 dias vs. 90 dias), tratamento de medicamentos controlados, aprovação da diretoria para carência de 2 dias zerado por loja (Regional Norte, Pelotas e Rio Grande), recebimento e manutenção da lista de sazonais, recebimento da planilha da Curva ABC para conferência, recebimento da lista de vínculo gerente-loja e especificação técnica do disparo de e-mail para Curva A.",
+    "entrega": "Disponibilizar o cálculo diário automatizado do indicador de ruptura nas 120 lojas e o cálculo mensal da Curva ABC por loja na camada Gold do Data Lake (tabela detalhada por SKU, loja e dia e visão agregada por dia, loja, região, categoria e curva ABC) até as 09:00. Disponibilizar o painel de ruptura de estoque no Interact atualizado diariamente às 09:30, com visões por loja, regional, categoria e curva ABC, comparação com metas (`< 3%` geral e `< 2%` curva A), listagem dos produtos em ruptura para cobrança de reposição, filtros (loja, regional, categoria, curva ABC e fornecedor), segurança por linha (RLS) por perfil de usuário e notificação por e-mail ao gerente da loja quando um produto da Curva A zerar."
+  },
+  "requisitos": [
+    {
+      "id": "RF-01",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Definição de ruptura e cálculo de estoque disponível",
+      "pergunta_roteiro": null,
+      "descricao": "O sistema deve identificar como ruptura o par SKU e loja pertencente ao mix cujo estoque disponível seja menor ou igual a zero (zerado ou negativo, considerando eventuais erros de baixa no ERP). O estoque disponível deve ser calculado como o estoque físico subtraído do estoque reservado para pedidos de e-commerce com retirada na loja; itens com estoque físico positivo mas integralmente reservados para retirada de e-commerce devem ser contabilizados como ruptura para o balcão. A fórmula depende da confirmação técnica da localização do campo de estoque reservado no Data Lake.",
+      "excecoes_negacoes": "Localização técnica do campo de estoque reservado para e-commerce no Data Lake pendente de verificação pela Engenharia de Dados.",
+      "valores_prazos": "Estoque disponível menor ou igual a 0 (zero ou negativo); estoque disponível = estoque físico - estoque reservado e-commerce. Não utilizar o estoque físico bruto sem descontar reservas.",
+      "evolucao": "[T-020] [00:00:00] ruptura definida como estoque disponível zerado ou negativo -> [T-022] [00:05:00] esclarecido que estoque disponível é o físico menos o reservado para retirada de e-commerce -> [T-056] [00:15:54] identificada pendência técnica para localizar o estoque reservado no Data Lake -> [T-110] [00:33:43] e [T-116] [00:33:43] regra e pendência técnica confirmadas no resumo final.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "Ruptura é quando o produto tá no mix da loja e o estoque disponível tá zerado. Zero ou negativo, que às vezes o sistema deixa negativo por erro de baixa."
+        },
+        {
+          "trecho": "É o físico menos o que tá reservado pro e-commerce, a retirada na loja. Se tem duas unidades e as duas tão reservadas pra retirada, pro cliente do balcão é ruptura."
+        },
+        {
+          "id": "T-056",
+          "horario": "00:15:54"
+        },
+        {
+          "id": "T-110",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-02",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Critério de elegibilidade ao mix da loja (janela de vendas)",
+      "pergunta_roteiro": null,
+      "descricao": "Para compor o mix da loja, o produto deve ser um SKU com status ativo no cadastro e ter registrado pelo menos uma venda naquela loja específica dentro da janela móvel de dias. Existe divergência na reunião quanto à janela vigente: na primeira parte foi citado 90 dias, na segunda parte corrigiu-se explicitamente de 90 para 60 dias (regra vigente desde o ano passado), porém no resumo final voltou-se a citar 90 dias.",
+      "excecoes_negacoes": "Necessário alinhar formalmente se a janela vigente é de 60 dias ou 90 dias antes da implementação definitiva.",
+      "valores_prazos": "Mínimo de 1 venda na loja; janela móvel divergente entre 60 dias e 90 dias. Exclui SKUs inativos no cadastro ou sem venda na loja dentro da janela.",
+      "evolucao": "[T-024] [00:05:00] janela do mix citada inicialmente como 90 dias -> [T-077] [00:22:24], [T-078] [00:22:24] e [T-079] [00:22:24] corrigida explicitamente de 90 para 60 dias (regra atual desde o ano passado) -> [T-112] [00:33:43] resumo final voltou a citar 90 dias sem retificação.",
+      "status": "Divergente",
+      "evidencias": [
+        {
+          "trecho": "SKU ativo no cadastro e que teve pelo menos uma venda naquela loja nos últimos 90 dias."
+        },
+        {
+          "trecho": "Na verdade é 60 dias, não 90. Noventa era a regra antiga, mudou no ano passado."
+        },
+        {
+          "id": "T-078",
+          "horario": "00:22:24"
+        },
+        {
+          "id": "T-079",
+          "horario": "00:22:24"
+        },
+        {
+          "trecho": "Mix é SKU ativo com venda nos últimos 90 dias na loja."
+        }
+      ]
+    },
+    {
+      "id": "RF-03",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Granularidade e fórmula de cálculo da taxa de ruptura",
+      "pergunta_roteiro": null,
+      "descricao": "A unidade de apuração do indicador é o par SKU e loja. A taxa percentual de ruptura deve ser calculada dividindo a quantidade de pares SKU e loja em ruptura pela quantidade total de pares SKU e loja elegíveis no mix, multiplicando o resultado por 100.",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Unidade: par SKU e loja; fórmula: (pares em ruptura / pares no mix) * 100.",
+      "evolucao": "[T-026] [00:05:00] definição da unidade par SKU e loja e da fórmula -> [T-110] [00:33:43] reafirmada no resumo final.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "A unidade é o par SKU e loja. A taxa é o número de pares em ruptura dividido pelo número de pares no mix, vezes cem."
+        },
+        {
+          "id": "T-110",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-04",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Horário de corte da posição (foto) de estoque",
+      "pergunta_roteiro": null,
+      "descricao": "O cálculo diário da ruptura deve considerar a posição (foto) de estoque tirada às 08:00 da manhã, após o término do inventário noturno do ERP Nexus às 07:00. Não se deve utilizar posição anterior ao encerramento do inventário (como às 06:00).",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Horário da foto de estoque: 08:00; término do inventário noturno: 07:00. Bloqueio de apuração às 06:00.",
+      "evolucao": "[T-028] [00:05:00] foto definida às 08:00 após inventário noturno -> [T-064] [00:15:54] confirmado término do inventário às 07:00 -> [T-110] [00:33:43] citado equivocadamente às 06:00 no resumo -> [T-111] [00:33:43] e [T-112] [00:33:43] corrigido imediatamente para 08:00.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "A foto do estoque é tirada às 8 da manhã, depois que o inventário noturno termina."
+        },
+        {
+          "id": "T-064",
+          "horario": "00:15:54"
+        },
+        {
+          "id": "T-110",
+          "horario": "00:33:43"
+        },
+        {
+          "trecho": "Às 8, Analista de Requisitos, não às 6. O inventário noturno só termina às 7."
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-05",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Exclusão de produtos fora de linha (descontinuados)",
+      "pergunta_roteiro": null,
+      "descricao": "Produtos fora de linha, identificados com status descontinuado no cadastro de produtos, devem ser excluídos do mix da loja e não devem ser contabilizados no cálculo de ruptura.",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Status cadastral: descontinuado (excluído do mix e do cálculo).",
+      "evolucao": "[T-030] [00:05:00] exclusão definida -> [T-112] [00:33:43] confirmada no resumo final.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "Produto fora de linha, que tá com status descontinuado no cadastro, sai."
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-06",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Exclusão de produtos sazonais fora de época",
+      "pergunta_roteiro": null,
+      "descricao": "Produtos sazonais avaliados fora de sua época de venda (como protetor solar no inverno ou repelente fora do verão) devem ser excluídos do mix e do cálculo de ruptura. Como o cadastro do ERP não possui atributo de sazonalidade, o filtro utilizará inicialmente uma lista em planilha fornecida por Supply Chain contendo o produto e seus meses de venda, ficando a forma de manutenção contínua dessa lista a ser definida posteriormente.",
+      "excecoes_negacoes": "Dependência do envio inicial da planilha de sazonais por Supply Chain e definição futura do processo de manutenção.",
+      "valores_prazos": "Meses de venda definidos por produto na lista de sazonais. Fora dos meses listados, o item não entra no cálculo.",
+      "evolucao": "[T-030] [00:05:00] definida exclusão de sazonais fora de época -> [T-032] [00:05:00] e [T-033] [00:05:00] identificado que o cadastro não tem o dado, acordando uso inicial de planilha de Supply Chain com manutenção a definir -> [T-112] [00:33:43] e [T-116] [00:33:43] confirmados no resumo.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "E sazonal fora de época sai também, tipo protetor solar no inverno, repelente fora do verão."
+        },
+        {
+          "trecho": "Não tem isso no cadastro. Eu tenho uma lista na minha planilha, com o produto e os meses de venda. Posso mandar."
+        },
+        {
+          "id": "T-033",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-07",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Permanência de produtos em promoção no cálculo de ruptura",
+      "pergunta_roteiro": null,
+      "descricao": "Produtos em promoção ou encarte não devem ser excluídos do mix nem do cálculo de ruptura, devendo ser contabilizados normalmente quando apresentarem estoque disponível zerado ou negativo.",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Sem exceção de exclusão para itens em promoção.",
+      "evolucao": "[T-034] [00:05:00] regra definida -> [T-112] [00:33:43] confirmada no resumo final.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "Produto em promoção não sai do cálculo. Ruptura em promoção é a pior que tem, o cliente vem pelo encarte e não acha."
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-08",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Tratamento de medicamentos controlados no cálculo de ruptura",
+      "pergunta_roteiro": null,
+      "descricao": "O tratamento de medicamentos controlados no cálculo de ruptura permanece sem definição fechada devido à divergência na área de negócio: a Gerente de Supply Chain defende excluir medicamentos controlados do cálculo (pois a reposição depende de receita e livro de registro, não configurando falha de abastecimento), enquanto Supply Chain (responsável pela planilha) defende incluí-los quando zerados (pois o cliente sai sem o medicamento). A decisão foi adiada e encerrada como ponto em aberto.",
+      "excecoes_negacoes": "Bloqueia a finalização da regra de elegibilidade de medicamentos controlados na camada Gold.",
+      "valores_prazos": "Sem valor ou regra fechada; aguardando deliberação entre exclusão e inclusão.",
+      "evolucao": "[T-036] [00:05:00] proposta exclusão de controlados -> [T-037] [00:05:00] manifestada discordância defendendo inclusão -> [T-038] [00:05:00] e [T-039] [00:05:00] assunto adiado e registrado em aberto -> [T-112] [00:33:43] confirmado como ponto em aberto no resumo.",
+      "status": "Em aberto",
+      "evidencias": [
+        {
+          "trecho": "Controlado fica fora. A reposição dele depende de receita, de livro de registro, não é falha de abastecimento."
+        },
+        {
+          "trecho": "Controlado zerado é ruptura sim, o cliente sai sem o remédio. Pra mim tem que entrar."
+        },
+        {
+          "id": "T-038",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-039",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-09",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Regra de carência de dois dias seguidos zerado para lojas com abastecimento semanal",
+      "pergunta_roteiro": null,
+      "descricao": "Nas lojas com entrega diária do CD (regra padrão da Regional Sul), a ruptura deve ser contabilizada diariamente no primeiro dia em que o estoque disponível zerar. Para lojas que recebem abastecimento do CD apenas uma vez por semana — inicialmente discutido para toda a Regional Norte e ampliado na segunda parte da reunião para incluir também as lojas de Pelotas e Rio Grande (da Regional Sul) — a ruptura somente deve ser contabilizada se o SKU permanecer zerado por dois dias seguidos, tornando o parâmetro configurável por loja (e não por regional), sujeito à confirmação da Gerente de Supply Chain com a diretoria.",
+      "excecoes_negacoes": "Regra condicionada à confirmação com o diretor de operações / diretoria.",
+      "valores_prazos": "Entrega diária do CD: contabiliza ruptura todo dia (1º dia zerado). Entrega semanal do CD (Regional Norte, Pelotas e Rio Grande): carência de 2 dias seguidos zerado, configurável por loja. Sujeito à aprovação da diretoria.",
+      "evolucao": "[T-040] [00:05:00] apontada frequência semanal de caminhão no Norte -> [T-041] [00:05:00] proposta regra de dois dias seguidos zerado no Norte a confirmar com diretoria -> [T-042] [00:10:03] confirmada contagem diária normal no Sul -> [T-103] [00:28:36], [T-104] [00:28:36] e [T-105] [00:28:36] estendida a proposta para Pelotas e Rio Grande (Sul), alterando o critério para por loja -> [T-112] [00:33:43] e [T-116] [00:33:43] reafirmada como pendente de confirmação com a diretoria.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "id": "T-040",
+          "horario": "00:05:00"
+        },
+        {
+          "trecho": "Pra regional Norte, só conta ruptura se o SKU ficar zerado dois dias seguidos. Eu acho que foi aprovado, mas preciso confirmar com o diretor de operações."
+        },
+        {
+          "trecho": "No Sul a entrega é diária, então conta normal, todo dia."
+        },
+        {
+          "trecho": "no Sul tem duas lojas que também recebem só uma vez por semana, Pelotas e Rio Grande. Elas deviam ter a mesma regra dos dois dias?"
+        },
+        {
+          "id": "T-104",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-105",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-10",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Cálculo mensal da Curva ABC por loja",
+      "pergunta_roteiro": null,
+      "descricao": "A Curva ABC deve ser calculada no Data Lake individualmente por loja, com recálculo mensal, considerando o faturamento da respectiva loja nos últimos três meses: Curva A corresponde aos SKUs que somam até 80% do faturamento da loja, Curva B aos próximos 15% e Curva C ao restante (5%), permitindo que um mesmo produto tenha classificações distintas em lojas diferentes. A lógica deve replicar exatamente o cálculo realizado na planilha atual de Supply Chain, sujeita à conferência com a planilha de referência a ser enviada.",
+      "excecoes_negacoes": "Implementação sujeita à conferência com a planilha da Curva ABC a ser enviada pela área de Supply Chain.",
+      "valores_prazos": "Janela de faturamento: últimos 3 meses; periodicidade de recálculo: mensal; faixas por loja: Curva A = 80%, Curva B = próximos 15%, Curva C = restante (5%).",
+      "evolucao": "[T-048] [00:10:03], [T-049] [00:10:03], [T-050] [00:10:03] e [T-051] [00:10:03] definida regra de cálculo por loja (80/15/5, faturamento 3 meses, recálculo mensal) -> [T-072] [00:22:24] e [T-073] [00:22:24] acordado cálculo no Data Lake condicionado à conferência com planilha de Supply Chain -> [T-114] [00:33:43] e [T-116] [00:33:43] confirmados no resumo.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "Pelo faturamento da loja nos últimos três meses. A é o que soma 80% do faturamento, B os próximos 15% e C o resto. Eu recalculo todo mês."
+        },
+        {
+          "id": "T-049",
+          "horario": "00:10:03"
+        },
+        {
+          "id": "T-050",
+          "horario": "00:10:03"
+        },
+        {
+          "id": "T-051",
+          "horario": "00:10:03"
+        },
+        {
+          "id": "T-072",
+          "horario": "00:22:24"
+        },
+        {
+          "trecho": "Faturamento dos últimos três meses, por loja, 80, 15 e 5. Eu mando a planilha pra conferir."
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-11",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Tratamento de produtos sem categoria cadastrada",
+      "pergunta_roteiro": null,
+      "descricao": "Produtos elegíveis ao mix que não possuam categoria preenchida no cadastro não devem ser descartados do cálculo nem do painel, devendo ser agrupados sob a categoria 'Sem categoria' para possibilitar a cobrança de regularização cadastral pela gestão de Supply Chain.",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Valor atribuído na ausência de categoria: 'Sem categoria'. Não excluir produtos sem categoria.",
+      "evolucao": "[T-075] [00:22:24] e [T-076] [00:22:24] acordado manter itens sem categoria agrupados como 'Sem categoria'.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "Tem bastante produto sem categoria. Eu sugiro jogar numa categoria Sem categoria, em vez de tirar."
+        },
+        {
+          "id": "T-076",
+          "horario": "00:22:24"
+        }
+      ]
+    },
+    {
+      "id": "RF-12",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Visualizações e filtros do painel de ruptura no Interact",
+      "pergunta_roteiro": null,
+      "descricao": "O painel no Interact deve apresentar o indicador de ruptura de estoque segmentado por loja, região, categoria e curva ABC (em comparação com as metas de < 3% geral e < 2% curva A), exibir a lista detalhada dos produtos em ruptura para cobrança de reposição e disponibilizar filtros por loja, regional, categoria, curva ABC e fornecedor.",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Filtros obrigatórios: loja, regional, categoria, curva ABC e fornecedor. Exibição da lista de produtos em ruptura.",
+      "evolucao": "[T-016] [00:00:00] definidas visões e listagem de produtos em ruptura -> [T-086] [00:28:36] especificados os cinco filtros -> [T-114] [00:33:43] confirmados no resumo final.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "Calcular no Data Lake, todo dia, e mostrar no Interact, por loja, por região, por categoria e por curva ABC. E eu quero ver a lista dos produtos em ruptura, pra cobrar a reposição."
+        },
+        {
+          "trecho": "Loja, regional, categoria, curva ABC e fornecedor."
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-13",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Controle de acesso por perfil (segurança por linha - RLS) no Interact",
+      "pergunta_roteiro": null,
+      "descricao": "O painel no Interact deve aplicar segurança por linha (Row-Level Security) conforme o perfil do usuário: gerente de loja visualiza apenas os dados da própria loja; gerente regional visualiza apenas os dados das lojas da sua regional; usuários das áreas de Supply Chain e Diretoria visualizam os dados de todas as lojas e regionais. A configuração depende do envio da tabela de vínculo entre usuários e lojas pela Gerente de Supply Chain.",
+      "excecoes_negacoes": "Configuração no Interact dependente do envio da lista de vínculo usuário-loja pela Gerente de Supply Chain.",
+      "valores_prazos": "Perfis: Gerente de loja (somente sua loja), Gerente regional (somente sua regional), Supply Chain e Diretoria (visão total). Bloqueio de visualização cruzada entre lojas/regionais.",
+      "evolucao": "[T-088] [00:28:36] definidas regras de visibilidade por perfil -> [T-089] [00:28:36] e [T-090] [00:28:36] definida implementação via segurança por linha condicionada à lista de gerentes por loja -> [T-114] [00:33:43] e [T-116] [00:33:43] confirmados no resumo.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "Gerente de loja vê só a loja dele. Gerente regional vê a regional. Supply e diretoria veem tudo."
+        },
+        {
+          "trecho": "Isso eu faço com segurança por linha. Preciso da lista de qual usuário é gerente de qual loja."
+        },
+        {
+          "id": "T-090",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RF-14",
+      "tipo": "RF",
+      "categoria": null,
+      "topico": "Notificação por e-mail de ruptura em produtos da Curva A",
+      "pergunta_roteiro": null,
+      "descricao": "O sistema deve disparar uma notificação por e-mail para o gerente da loja sempre que um produto classificado na Curva A daquela loja zerar o estoque. Não foram especificados na reunião a ferramenta de disparo, o remetente, o template do e-mail nem o horário exato do envio.",
+      "excecoes_negacoes": "Faltam especificações técnicas sobre ferramenta de envio, template, remetente e horário de disparo.",
+      "valores_prazos": "Gatilho: produto da Curva A com estoque zerado na loja; destinatário: gerente da loja; canal: e-mail.",
+      "evolucao": "[T-091] [00:28:36] sugerido envio de e-mail ao gerente da loja quando produto curva A zerar -> [T-092] [00:28:36] validado como importante pela Gerente de Supply Chain.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "Ah, e seria bom o gerente da loja receber um e-mail quando um produto curva A zerar."
+        },
+        {
+          "trecho": "Isso, isso é importante."
+        }
+      ]
+    },
+    {
+      "id": "RNF-01",
+      "tipo": "RNF",
+      "categoria": "Origem e camadas",
+      "topico": "Origem e camadas de ingestão no Data Lake (Camada Bronze)",
+      "pergunta_roteiro": null,
+      "descricao": "A camada Bronze do Data Lake utiliza como fontes já ingeridas do ERP Nexus [CONFIRMADO: Nexus] as tabelas de posição diária de estoque (por loja e SKU), cadastro de produtos e vendas por loja. Enquanto o estoque físico está garantido na tabela Bronze de estoque, a Engenharia de Dados precisa verificar se o estoque reservado para e-commerce (retirada na loja) já consta nessa tabela ou se deve ser extraído de outra tabela (como pedidos do e-commerce).",
+      "excecoes_negacoes": "Origem técnica do campo de estoque reservado para e-commerce pendente de verificação pela Engenharia de Dados.",
+      "valores_prazos": "Granularidade da tabela Bronze de estoque: diária, por loja e SKU.",
+      "evolucao": "[T-054] [00:15:54] mapeadas tabelas existentes na camada Bronze do Nexus -> [T-056] [00:15:54] e [T-116] [00:33:43] registrada pendência para localizar o estoque reservado para e-commerce.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "Então, no lake a gente tem na bronze a tabela de estoque do nexo [CONFIRMADO: Nexus], a de cadastro de produto e a de vendas por loja. A de estoque é a posição diária, por loja e SKU."
+        },
+        {
+          "trecho": "Isso eu não sei. O físico vem com certeza. O reservado talvez esteja em outra tabela, de pedidos do e-commerce. Eu teria que olhar."
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RNF-02",
+      "tipo": "RNF",
+      "categoria": "Campos e chaves",
+      "topico": "Modelagem e granularidade da camada Gold no Data Lake",
+      "pergunta_roteiro": null,
+      "descricao": "A camada Gold do Data Lake deve disponibilizar duas estruturas: uma tabela detalhada com granularidade de uma linha por SKU, loja e dia contendo obrigatoriamente a flag de mix, a flag de ruptura e o motivo de exclusão, e uma visão agregada consolidada por dia, loja, região, categoria e curva ABC.",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Granularidade da tabela detalhada: 1 linha por SKU, loja e dia. Campos obrigatórios na detalhada: flag de mix, flag de ruptura e motivo de exclusão.",
+      "evolucao": "[T-070] [00:22:24] estrutura das tabelas detalhada e agregada da camada Gold definida pela Engenharia de Dados.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "Uma tabela detalhada, uma linha por SKU, loja e dia, com a flag de mix, a flag de ruptura e o motivo de exclusão, e uma visão agregada por dia, loja, região, categoria e curva."
+        }
+      ]
+    },
+    {
+      "id": "RNF-03",
+      "tipo": "RNF",
+      "categoria": "Qualidade e retenção",
+      "topico": "Histórico de dados de estoque e carga histórica de 12 meses",
+      "pergunta_roteiro": null,
+      "descricao": "A ingestão diária de estoque do ERP Nexus no Data Lake iniciou em março de 2026, não havendo registros anteriores no ambiente. Para atender à solicitação de visualização de 12 meses no painel até o fim de fevereiro de 2027, é necessária uma carga histórica do ERP Nexus (tratada como item separado com prazo próprio), havendo o risco de o ERP Nexus armazenar apenas a posição mensal (e não diária) para períodos anteriores a março de 2026.",
+      "excecoes_negacoes": "Risco de o ERP Nexus possuir apenas posição mensal anterior a março de 2026; sem carga histórica o prazo de fevereiro de 2027 é viável, com 12 meses depende do Nexus.",
+      "valores_prazos": "Data de corte da ingestão atual: março de 2026; janela histórica solicitada: 12 meses; prazo desejado do painel: fim de fevereiro de 2027.",
+      "evolucao": "[T-058] [00:15:54] informado início da ingestão em março de 2026 -> [T-059] [00:15:54] exigida visualização de 12 meses -> [T-060] [00:15:54] identificada necessidade de carga histórica do Nexus e risco de granularidade mensal -> [T-108] [00:33:43], [T-109] [00:33:43] e [T-116] [00:33:43] condicionado o prazo de fevereiro de 2027 à carga histórica.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "A ingestão de estoque começou em março de 2026. Antes disso não tem."
+        },
+        {
+          "id": "T-059",
+          "horario": "00:15:54"
+        },
+        {
+          "trecho": "Aí precisa de uma carga histórica do Nexus, que é um item separado, com prazo próprio. Não sei se o Nexus guarda a posição diária antiga, talvez só a mensal."
+        },
+        {
+          "id": "T-108",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-109",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "id": "RNF-04",
+      "tipo": "RNF",
+      "categoria": "Qualidade e retenção",
+      "topico": "Política de retenção de dados nas camadas do Data Lake",
+      "pergunta_roteiro": null,
+      "descricao": "Os dados tratados nas camadas Silver e Gold do Data Lake devem ser retidos por 3 anos. Na camada Bronze de estoque, os dados permanecem por [inaudível] dias antes de serem transferidos para armazenamento frio, estando o prazo exato em dias pendente de confirmação.",
+      "excecoes_negacoes": "Trecho inaudível na gravação impede precisar o número exato de dias na camada Bronze.",
+      "valores_prazos": "Retenção Silver e Gold: 3 anos; retenção quente na camada Bronze de estoque: [inaudível] dias antes do armazenamento frio.",
+      "evolucao": "[T-062] [00:15:54] informada retenção de 3 anos na Silver/Gold e trecho [inaudível] dias na Bronze.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "A bronze de estoque fica [inaudível] dias, depois vai pro armazenamento frio. Na silver e na gold são três anos."
+        }
+      ]
+    },
+    {
+      "id": "RNF-05",
+      "tipo": "RNF",
+      "categoria": "Integração",
+      "topico": "Janela diária de integração, processamento Gold e atualização do Interact",
+      "pergunta_roteiro": null,
+      "descricao": "A cadeia diária de dados deve executar sequencialmente: encerramento do inventário noturno no ERP Nexus às 07:00, extração pelo Data Lake às 07:30, disponibilização da camada Gold concluída até as 09:00 (refletindo a foto de estoque das 08:00) e leitura da camada Gold pelo conector do Interact com atualização agendada para as 09:30.",
+      "excecoes_negacoes": "",
+      "valores_prazos": "Fechamento inventário Nexus: 07:00; extração Data Lake: 07:30; camada Gold pronta: até 09:00; atualização agendada Interact: 09:30. A atualização do Interact não deve ocorrer antes da conclusão da Gold.",
+      "evolucao": "[T-064] [00:15:54] definidos horários de fechamento do Nexus (07:00), extração (07:30) e disponibilidade da Gold (até 09:00) -> [T-083] [00:28:36] e [T-084] [00:28:36] definida leitura da Gold via conector e agendamento no Interact às 09:30.",
+      "status": "Definida",
+      "evidencias": [
+        {
+          "trecho": "O Nexus fecha o inventário noturno às 7, a gente puxa às 7 e meia e a gold fica pronta até as 9."
+        },
+        {
+          "id": "T-083",
+          "horario": "00:28:36"
+        },
+        {
+          "trecho": "O Interact lê da gold pelo conector. Eu agendo a atualização às 9 e meia, depois da gold."
+        }
+      ]
+    },
+    {
+      "id": "RNF-06",
+      "tipo": "RNF",
+      "categoria": "Volumetria",
+      "topico": "Volumetria diária e limite de linhas por consulta do conector Interact",
+      "pergunta_roteiro": null,
+      "descricao": "A tabela detalhada da camada Gold possui volumetria estimada em cerca de 1 milhão de linhas por dia (120 lojas multiplicadas por aproximadamente 8.000 SKUs por dia). O conector do Interact possui um limite técnico de linhas por consulta cujo valor numérico não pôde ser registrado devido à queda de conexão durante a fala e aguarda confirmação.",
+      "excecoes_negacoes": "Sujeito à confirmação do limite exato de linhas por consulta do conector Interact e eventual necessidade de otimização ou consumo priorizado da visão agregada.",
+      "valores_prazos": "Volumetria estimada: 120 lojas x ~8.000 SKUs/dia = ~1.000.000 linhas/dia na tabela detalhada. Limite de linhas por consulta do conector Interact: não informado (interrupção de áudio).",
+      "evolucao": "[T-093] [00:28:36] estimada volumetria de 120 lojas por ~8 mil SKUs/dia -> [T-094] [00:28:36] citada quase 1 milhão de linhas/dia e fala interrompida antes do limite do conector -> [T-097] [00:28:36] e [T-116] [00:33:43] registrada confirmação pendente do limite do conector.",
+      "status": "Provisória",
+      "evidencias": [
+        {
+          "trecho": "São 120 lojas vezes uns 8 mil SKUs por dia."
+        },
+        {
+          "trecho": "Dá quase um milhão de linhas por dia na detalhada. O conector do Interact tem um limite de linhas por consulta, acho que é de"
+        },
+        {
+          "id": "T-097",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    }
+  ],
+  "pendencias": [
+    {
+      "tipo": "Divergência",
+      "responsavel": "Supply Chain (Cliente / Área de Negócio)",
+      "requisito": "RF-02",
+      "descricao": "Conflito na janela de vendas para elegibilidade ao mix da loja: citada inicialmente como 90 dias, corrigida explicitamente de 90 para 60 dias na segunda parte da reunião (como regra vigente desde o ano passado), mas retomada como 90 dias no resumo final sem retificação.",
+      "impacto": "Risco de implementação da janela antiga (90 dias) em vez da regra vigente (60 dias) no cálculo da flag de mix na camada Gold.",
+      "evidencias": [
+        {
+          "id": "T-024",
+          "horario": "00:05:00"
+        },
+        {
+          "trecho": "Na verdade é 60 dias, não 90. Noventa era a regra antiga, mudou no ano passado."
+        },
+        {
+          "id": "T-079",
+          "horario": "00:22:24"
+        },
+        {
+          "trecho": "Mix é SKU ativo com venda nos últimos 90 dias na loja."
+        }
+      ]
+    },
+    {
+      "tipo": "Divergência",
+      "responsavel": "Gerente de Supply Chain",
+      "requisito": "RF-02",
+      "descricao": "Divergência interna na área de Supply Chain sobre o tratamento de medicamentos controlados no cálculo de ruptura: a Gerente de Supply Chain defende excluir medicamentos controlados (por dependerem de receita e livro de registro, não configurando falha de abastecimento), enquanto Supply Chain (responsável pela planilha) defende incluí-los quando zerados (pois o cliente sai sem o medicamento). A reunião encerrou com o tema em aberto.",
+      "impacto": "Altera o universo de SKUs elegíveis no mix e a contagem de ruptura; impede finalizar a regra de negócio de medicamentos controlados na camada Gold.",
+      "evidencias": [
+        {
+          "trecho": "Controlado fica fora. A reposição dele depende de receita, de livro de registro, não é falha de abastecimento."
+        },
+        {
+          "trecho": "Controlado zerado é ruptura sim, o cliente sai sem o remédio. Pra mim tem que entrar."
+        },
+        {
+          "id": "T-038",
+          "horario": "00:05:00"
+        },
+        {
+          "trecho": "Controlado em aberto."
+        }
+      ]
+    },
+    {
+      "tipo": "Pendência",
+      "responsavel": "Gerente de Supply Chain",
+      "requisito": "RF-01",
+      "descricao": "Confirmar com a diretoria / diretor de operações a aprovação da regra de carência de dois dias seguidos zerado para contabilizar ruptura nas lojas com abastecimento semanal do CD (Regional Norte e as lojas de Pelotas e Rio Grande da Regional Sul), aplicando a regra por loja e não por regional.",
+      "impacto": "Define a granularidade de configuração (por loja versus por regional) e as exceções temporais no cálculo diário de ruptura da camada Gold.",
+      "evidencias": [
+        {
+          "trecho": "Eu acho que foi aprovado, mas preciso confirmar com o diretor de operações."
+        },
+        {
+          "id": "T-104",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "tipo": "Pendência",
+      "responsavel": "Supply Chain (Cliente / Área de Negócio)",
+      "requisito": "RF-01",
+      "descricao": "Enviar a planilha contendo a lista de produtos sazonais e seus respectivos meses de venda (informação ausente no cadastro do ERP Nexus) para subsidiar o filtro de exclusão de sazonais fora de época.",
+      "impacto": "Bloqueia a implementação da regra de exclusão de produtos sazonais fora de época na camada Gold.",
+      "evidencias": [
+        {
+          "trecho": "Não tem isso no cadastro. Eu tenho uma lista na minha planilha, com o produto e os meses de venda. Posso mandar."
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "tipo": "Dúvida",
+      "responsavel": "Analista de Requisitos",
+      "requisito": "RF-06",
+      "descricao": "Definir posteriormente com a área de negócio e Engenharia de Dados como será feita a manutenção contínua e atualização da lista de produtos sazonais e seus meses de venda após o envio da planilha inicial.",
+      "impacto": "Sem um fluxo de manutenção definido, a lista de produtos sazonais pode ficar desatualizada ao longo dos ciclos anuais.",
+      "evidencias": [
+        {
+          "trecho": "Então a lista de sazonais vem de você, e depois a gente vê como manter."
+        }
+      ]
+    },
+    {
+      "tipo": "Pendência",
+      "responsavel": "Supply Chain (Cliente / Área de Negócio)",
+      "requisito": "RF-01",
+      "descricao": "Enviar a planilha atual da Curva ABC (faturamento dos últimos três meses por loja, faixas 80%, 15% e 5%) para que a Engenharia de Dados confira e valide a regra exata de cálculo.",
+      "impacto": "Impede homologar a lógica de cálculo mensal da Curva ABC no Data Lake contra o critério atual de Supply Chain.",
+      "evidencias": [
+        {
+          "trecho": "Faturamento dos últimos três meses, por loja, 80, 15 e 5. Eu mando a planilha pra conferir."
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "tipo": "Pendência",
+      "responsavel": "Gerente de Supply Chain",
+      "requisito": "RF-01",
+      "descricao": "Enviar ao time de BI a lista de vínculo informando qual usuário é gerente de qual loja para configuração da segurança por linha no painel do Interact.",
+      "impacto": "Bloqueia a implementação e os testes do controle de acesso por perfil (RLS) no painel do Interact.",
+      "evidencias": [
+        {
+          "trecho": "Preciso da lista de qual usuário é gerente de qual loja."
+        },
+        {
+          "trecho": "Eu te mando essa lista."
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "tipo": "Pendência",
+      "responsavel": "Engenharia de Dados",
+      "requisito": "RF-01",
+      "descricao": "Verificar na camada Bronze do Data Lake se o estoque reservado para pedidos de e-commerce (retirada na loja) já consta na tabela diária de estoque do ERP Nexus ou se deve ser obtido de outra tabela (como pedidos do e-commerce).",
+      "impacto": "Bloqueia a implementação da fórmula de estoque disponível (estoque físico menos estoque reservado para e-commerce).",
+      "evidencias": [
+        {
+          "trecho": "Isso eu não sei. O físico vem com certeza. O reservado talvez esteja em outra tabela, de pedidos do e-commerce. Eu teria que olhar."
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "tipo": "Pendência",
+      "responsavel": "Engenharia de Dados",
+      "requisito": "RF-01",
+      "descricao": "Avaliar a viabilidade e planejar como item separado (com prazo próprio) a carga histórica de estoque de 12 meses do ERP Nexus referente ao período anterior a março de 2026.",
+      "impacto": "Condiciona a exibição da série histórica de 12 meses no painel e o atendimento do prazo desejado de fim de fevereiro de 2027.",
+      "evidencias": [
+        {
+          "trecho": "Aí precisa de uma carga histórica do Nexus, que é um item separado, com prazo próprio."
+        },
+        {
+          "id": "T-109",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "tipo": "Risco",
+      "responsavel": "Engenharia de Dados",
+      "requisito": "RNF-03",
+      "descricao": "Possibilidade de o ERP Nexus armazenar apenas a posição mensal de estoque (e não a posição diária) para períodos anteriores ao início da ingestão no Data Lake em março de 2026.",
+      "impacto": "Caso confirmado, os meses anteriores a março de 2026 não terão granularidade diária compatível com o cálculo padrão de ruptura.",
+      "evidencias": [
+        {
+          "trecho": "Não sei se o Nexus guarda a posição diária antiga, talvez só a mensal."
+        }
+      ]
+    },
+    {
+      "tipo": "Lacuna de fala",
+      "responsavel": "BI (Interact)",
+      "requisito": "RNF-06",
+      "descricao": "Fala interrompida por queda de conexão antes de informar o valor numérico do limite de linhas por consulta do conector do Interact: 'O conector do Interact tem um limite de linhas por consulta, acho que é de'.",
+      "impacto": "Impede conhecer o limite técnico exato de linhas por consulta do conector frente à volumetria estimada de quase 1 milhão de linhas por dia na tabela detalhada.",
+      "evidencias": [
+        {
+          "trecho": "O conector do Interact tem um limite de linhas por consulta, acho que é de"
+        }
+      ]
+    },
+    {
+      "tipo": "Pendência",
+      "responsavel": "Analista de Requisitos",
+      "requisito": "RF-01",
+      "descricao": "Confirmar com a área de BI (Interact) o valor exato do limite de linhas por consulta do conector do Interact e avaliar o impacto sobre a consulta da tabela detalhada (~1 milhão de linhas por dia).",
+      "impacto": "Pode exigir restrições de filtro obrigatório na visão detalhada ou consumo prioritário da visão agregada no Interact.",
+      "evidencias": [
+        {
+          "trecho": "Tá, depois eu confirmo com ele esse limite."
+        },
+        {
+          "id": "T-116",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "tipo": "Lacuna de fala",
+      "responsavel": "Engenharia de Dados",
+      "requisito": "RNF-04",
+      "descricao": "Trecho inaudível na gravação quanto à quantidade exata de dias em que os dados permanecem na camada Bronze de estoque antes de serem movidos para armazenamento frio: 'A bronze de estoque fica [inaudível] dias, depois vai pro armazenamento frio.'.",
+      "impacto": "Impede documentar o prazo exato em dias de retenção quente na camada Bronze de estoque.",
+      "evidencias": [
+        {
+          "trecho": "A bronze de estoque fica [inaudível] dias, depois vai pro armazenamento frio."
+        }
+      ]
+    },
+    {
+      "tipo": "Dúvida",
+      "responsavel": "BI (Interact)",
+      "requisito": "RF-14",
+      "descricao": "Ausência de definição técnica para o disparo do e-mail de alerta ao gerente da loja quando um produto da Curva A zerar o estoque (ferramenta responsável pelo disparo, remetente, template da mensagem e horário de envio).",
+      "impacto": "Regra de negócio validada, mas sem especificação técnica suficiente para desenvolvimento e testes automatizados do alerta.",
+      "evidencias": [
+        {
+          "trecho": "Ah, e seria bom o gerente da loja receber um e-mail quando um produto curva A zerar."
+        },
+        {
+          "trecho": "Isso, isso é importante."
+        }
+      ]
+    },
+    {
+      "tipo": "Termo a verificar",
+      "responsavel": "Engenharia de Dados",
+      "requisito": "RNF-01",
+      "descricao": "Termo 'nexo' registrado na transcrição e confirmado pelo analista como ERP 'Nexus' ('...a tabela de estoque do nexo [CONFIRMADO: Nexus], a de cadastro de produto...'), mantido para rastreabilidade da etapa de preparação.",
+      "impacto": "Sem impacto técnico após confirmação; garante rastreabilidade entre a transcrição e os documentos consolidados.",
+      "evidencias": [
+        {
+          "trecho": "Então, no lake a gente tem na bronze a tabela de estoque do nexo [CONFIRMADO: Nexus], a de cadastro de produto e a de vendas por loja."
+        }
+      ]
+    }
+  ]
+}
+```

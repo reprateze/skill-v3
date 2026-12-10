@@ -1,0 +1,402 @@
+Alinhamento de Requisitos – App Força de Vendas | Vale Verde x Nexo Sistemas
+09 de dez. de 2026 · 14:02 (GMT-03:00) · Google Meet
+Participantes: Camila Rocha, Juliana Prado, Mariana Duarte, Patrícia Nunes, Rafael Kenji, Roberto Albuquerque, Sérgio Lima
+Transcrição
+00:00:00
+Mariana Duarte: Oi, boa tarde! Boa tarde, pessoal. Tão me ouvindo?
+Juliana Prado: Boa tarde, Mariana. Ouvindo sim, tudo certo por aqui.
+Mariana Duarte: Ótimo. Oi, Roberto, boa tarde.
+Roberto Albuquerque: Boa tarde, boa tarde. Desculpa, eu tava terminando uma outra call aqui, mas cheguei.
+Mariana Duarte: Imagina, a gente tá no horário ainda. Vou só esperar mais um minutinho que o Rafael e a Camila tão entrando. E o Sérgio vai entrar pelo celular, né, Roberto?
+Roberto Albuquerque: Vai. O Sérgio tá na estrada, tava voltando de Três Corações. Ele falou que ia parar num posto pra entrar, mas, assim, sinal na estrada aqui no Sul de Minas... você sabe como é. Já é um bom teste pro aplicativo, inclusive.
+Mariana Duarte: Verdade, já começa o levantamento de requisito ao vivo.
+Rafael Kenji: Boa tarde, pessoal. Rafael aqui.
+Camila Rocha: Oi, gente, boa tarde! Camila.
+Mariana Duarte: Pronto, agora tá todo mundo da Nexo. Juliana, a Patrícia do financeiro vem, né?
+Juliana Prado: Vem, mas só lá pela segunda metade. Ela tá com fechamento hoje, me pediu pra avisar que entra lá pelas três horas. E pediu, se der, pra gente deixar a parte de crédito mais pro final.
+Mariana Duarte: Perfeito, eu já tinha deixado crédito mais pro fim da pauta justamente por isso. Antes de começar, só uma coisa: tudo bem eu deixar a transcrição ligada? É só pra eu conseguir fazer a ata depois com calma e não ficar digitando enquanto vocês falam. Alguém se opõe?
+Roberto Albuquerque: Pode, pode, tranquilo.
+Juliana Prado: Sem problema nenhum.
+Mariana Duarte: Então tá ligada. Ah, o Sérgio entrou. Oi, Sérgio!
+Sérgio Lima: Ô, boa tarde, gente. Tão me ouvindo? Tô aqui num posto na saída de Varginha. Se cair eu volto, tá?
+Mariana Duarte: Tá ótimo, Sérgio, tá dando pra ouvir bem. Bom, vamos lá então. Rapidinho uma rodada de apresentação, porque alguns de vocês eu só conheço por e-mail. Eu sou a Mariana, sou gerente de projeto aqui na Nexo e vou ser o ponto focal do projeto com vocês. Comigo tá o Rafael, que é o tech lead, vai cuidar da arquitetura e principalmente da integração com o ERP de vocês, e a Camila, que é a nossa designer de UX, que vai desenhar as telas do aplicativo e montar o protótipo. Do lado de vocês, o Roberto, diretor comercial, que é o patrocinador do projeto, né, Roberto?
+Roberto Albuquerque: Isso, quem assina o cheque. (risos)
+Mariana Duarte: (risos) A Juliana, coordenadora de TI, o Sérgio, que é supervisor de vendas da regional Sul de Minas, e a Patrícia, do financeiro, que entra mais tarde. Acertei todo mundo?
+Juliana Prado: Acertou.
+Mariana Duarte: Beleza. Então, o objetivo de hoje. A proposta comercial foi aprovada, a gente agradece de novo, mas ela foi montada em cima de um escopo bem macro, de uma conversa de uma hora que eu tive com o Roberto em outubro. Hoje a ideia é descer um nível. Entender como funciona o processo hoje, quem vai usar o aplicativo, as regras de negócio, principalmente preço, desconto e crédito, como vai ser a integração com o Protheus, e sair daqui com o escopo do MVP mais fechado e com os próximos passos combinados. A pauta que eu mandei no convite é: primeiro contexto e as dores de hoje, depois os perfis de usuário e o fluxo do pedido, depois catálogo, preço e desconto, depois operação offline e integração, aí crédito com a Patrícia, painel do supervisor e requisitos técnicos, e por último o MVP e o cronograma. Deve dar uma hora e meia mais ou menos. Pode ser?
+Roberto Albuquerque: Pode. Só um detalhe: eu tenho que sair no máximo três e quarenta, tá? Tenho reunião com um fornecedor.
+Mariana Duarte: Combinado, a gente segura o horário.
+00:04:51
+Mariana Duarte: Roberto, então começa por você. Me conta como funciona hoje, do pedido até o faturamento.
+Roberto Albuquerque: Tá. Deixa eu dar um contexto rápido da empresa pro Rafael e pra Camila, que não conhecem. A Vale Verde é uma distribuidora de alimentos e bebidas, tem vinte e dois anos, a sede é em Varginha. A gente tem dois CDs, um em Varginha e um em Barbacena, e atende o Sul de Minas, o Campo das Vertentes e um pedaço da Zona da Mata. São mais ou menos quatro mil e duzentos clientes ativos. Cliente nosso é mercearia, padaria, bar, mercadinho de bairro, e algumas redes pequenas, de três, quatro lojas. Supermercado grande a gente quase não atende, é outro canal.
+Roberto Albuquerque: A força de vendas são cento e vinte vendedores. Quase todos são RCA, representante comercial autônomo. Tem uns dez CLT, mais antigos. E seis supervisores, cada um com uma regional. O Sérgio é um deles.
+Roberto Albuquerque: Hoje o processo é o seguinte. Até o começo do ano a gente usava um aplicativo de uma empresa pequena aqui de Pouso Alegre, que a gente tinha desde 2017. Essa empresa foi vendida, o comprador descontinuou o produto e o app simplesmente não roda mais em celular novo. Desde março, mais ou menos metade da equipe voltou pro papel. O vendedor tira o pedido no talão, tira foto e manda no WhatsApp, ou manda numa planilha de Excel que a gente fez às pressas. E aí a gente tem quatro digitadoras aqui na sede que pegam isso e lançam no Protheus, um por um.
+Rafael Kenji: E a outra metade ainda tá no aplicativo antigo?
+Roberto Albuquerque: Quem tem celular velho ainda usa. Mas tá morrendo. Toda semana um troca de celular e perde o aplicativo.
+Juliana Prado: Só complementando com número. A gente tem em média seiscentos pedidos por dia. Na segunda-feira chega a novecentos, porque o pessoal acumula o pedido do fim de semana e do sábado. A média é uns dezoito itens por pedido. E a gente mediu em outubro: quase quatro por cento dos pedidos digitados tinham algum erro. Código de produto trocado, quantidade errada, caixa no lugar de unidade. Isso vira devolução, vira frete de volta, vira cliente bravo.
+Rafael Kenji: E o app antigo, Juliana, integrava com o Protheus como? Tinha API?
+Juliana Prado: Não, nada. Era arquivo texto. O app gerava um TXT, mandava pra um FTP, e uma rotina customizada no Protheus importava de hora em hora. Na verdade no fim era uma vez à noite, porque de hora em hora dava muito problema de arquivo pela metade.
+Rafael Kenji: Tá. Então hoje não tem nada em tempo real com o ERP.
+Juliana Prado: Nada. Zero.
+Mariana Duarte: E o tempo, Roberto? Do vendedor tirar o pedido até faturar, quanto leva hoje?
+Roberto Albuquerque: Esse é o problema. Um pedido tirado segunda à tarde, com o volume da segunda, muitas vezes só é digitado terça no fim do dia, faturado na quarta. A concorrência entrega em vinte e quatro horas. A gente tá perdendo cliente por isso, não é achismo.
+Sérgio Lima: Posso falar uma coisa do campo?
+Mariana Duarte: Claro, Sérgio, fica à vontade.
+Sérgio Lima: É que, assim, além da digitação, o vendedor hoje tá cego na rua. Ele chega no cliente, o cliente pede vinte caixas de um produto, ele não sabe se tem estoque. Ele promete, manda o pedido, chega aqui e não tem. Aí corta o pedido, o cliente recebe pela metade, e quem leva bronca é o vendedor. E preço também, a tabela de preço vai em PDF pelo WhatsApp, e às vezes o vendedor tá com a tabela da semana passada. Aí sai o pedido com preço errado, a digitadora corrige, o cliente recebe a nota com preço diferente do que combinou... é briga todo dia.
+00:10:07
+Camila Rocha: Sérgio, aproveitando que você tá falando do campo, posso fazer uma pergunta sobre os vendedores? Qual é o perfil deles? Idade, familiaridade com celular, esse tipo de coisa.
+Sérgio Lima: Ih, varia muito. Tem a garotada de vinte e poucos anos que mexe em tudo, e tem vendedor de sessenta anos que usa óculos e mal manda áudio no WhatsApp. Na minha equipe eu tenho uns três assim. Então, por favor, letra grande. (risos) Pelo amor de Deus, letra grande e pouca coisa na tela.
+Camila Rocha: (risos) Anotado, letra grande. E o celular? É deles mesmo ou da empresa?
+Sérgio Lima: Do RCA é dele mesmo. É celular simples, a maioria Samsung da linha A, Motorola, um ou outro Xiaomi. Muito celular com tela trincada, bateria ruim. Tem dois ou três que usam iPhone, mas é raridade.
+Roberto Albuquerque: Os CLT a gente dá o aparelho. Mas são dez, né, é pouco.
+Camila Rocha: E na hora de usar, ele tá em pé no balcão do cliente, normalmente?
+Sérgio Lima: Em pé no balcão, com o dono do mercado do lado falando, gente entrando, às vezes no sol. Às vezes ele tira o pedido no carro depois, mas o bom vendedor tira na frente do cliente, porque aí o cliente vai lembrando das coisas.
+Camila Rocha: Perfeito. Isso muda bastante coisa no desenho. Contraste alto por causa do sol, botões grandes, e dar pra fazer com uma mão só.
+Mariana Duarte: Roberto, se você tivesse que resumir o que você quer desse projeto em uma frase, qual seria?
+Roberto Albuquerque: O pedido sai do celular do vendedor e cai direto no Protheus, sem ninguém digitar. O vendedor vê o estoque e o preço certo na hora. E o supervisor consegue acompanhar o que tá acontecendo sem ter que ligar pra cento e vinte pessoas.
+Mariana Duarte: Ótimo. Deixa eu repetir as dores que eu anotei pra ver se tá completo. Um: retrabalho de digitação, as quatro digitadoras. Dois: erro de digitação, quase quatro por cento dos pedidos. Três: atraso entre o pedido e o faturamento, de até dois dias. Quatro: o vendedor sem informação em campo, estoque, preço atualizado e, imagino, situação de crédito do cliente. E cinco: falta de visibilidade pra supervisão. Faltou alguma?
+Roberto Albuquerque: Eu colocaria uma sexta, que tá meio dentro da quinta mas é importante pra mim. Hoje eu não sei a positivação de verdade.
+Camila Rocha: Desculpa, positivação é...?
+Roberto Albuquerque: É quantos clientes da carteira compraram no mês. Se o vendedor tem cem clientes na carteira e setenta compraram, a positivação dele é setenta por cento. É um dos indicadores principais de distribuidor. Hoje eu só fico sabendo isso no mês seguinte, numa planilha que o controle comercial monta na mão.
+Mariana Duarte: Ótimo, anotado como sexta dor. E a Juliana, alguma do lado de TI?
+Juliana Prado: Do lado de TI, eu só quero não ter mais FTP. (risos) E não ter mais uma rotina customizada que só um consultor no Brasil entende. Se a integração for feita, que seja de um jeito que eu consiga dar manutenção.
+Rafael Kenji: Isso eu assino embaixo. A gente vai falar disso na parte de integração.
+00:14:38
+Mariana Duarte: Bom, então vamos pro segundo ponto, perfis e fluxo. Pelo que eu entendi até agora, a gente tem pelo menos esses perfis: o vendedor, que pode ser RCA ou CLT; o supervisor; o pessoal do backoffice, que hoje são as digitadoras; o diretor, que é o Roberto; e o financeiro. Tem mais alguém que vai mexer nisso?
+Juliana Prado: Tem o controle comercial, que são duas pessoas que cuidam de cadastro de tabela de preço, metas, essas coisas. Mas eles mexem mais no Protheus do que no aplicativo.
+Mariana Duarte: Tá. E as digitadoras, com o aplicativo, o que acontece com elas? Pergunto porque isso muda o que a gente desenha pra elas.
+Roberto Albuquerque: Elas não vão ser mandadas embora, se é isso que você quer saber. (risos) A ideia é elas virarem um backoffice de pedido. Tratar o pedido que deu problema, que travou na integração, que precisa de ajuste, atender o vendedor no telefone. Hoje elas não têm tempo pra nada disso porque passam o dia digitando.
+Mariana Duarte: Perfeito, então o backoffice precisa de uma tela de pedidos com pendência. Anotado. Sérgio, agora queria que você me descrevesse um dia do vendedor, do começo ao fim. Como se eu fosse acompanhar ele no carro.
+Sérgio Lima: Tá. Cada vendedor tem uma carteira, uma média de trinta e cinco clientes por dia da semana. Então segunda ele visita um grupo de cidades, terça outro, e assim vai. É roteiro fixo. Por dia ele visita de doze a quinze clientes, depende da região, se é cidade ou se é zona rural. Ele sai de casa umas sete, sete e meia, e o roteiro dele tá numa planilha que o supervisor manda no começo do mês.
+Camila Rocha: Esse roteiro, vocês gostariam que estivesse dentro do aplicativo?
+Sérgio Lima: Nossa, seria ótimo. Ele abrir o app e ver: hoje você tem esses quinze clientes, nessa ordem.
+Roberto Albuquerque: E saber quem ele visitou e quem ele pulou.
+Mariana Duarte: Anotei roteiro do dia como candidato ao MVP. A gente decide no final o que entra e o que fica pra depois. Continua, Sérgio.
+Sérgio Lima: Aí ele chega no cliente. A primeira coisa que o vendedor bom faz é olhar o que o cliente comprou da última vez. No app antigo tinha isso, os últimos pedidos. Ele olha a gôndola, vê o que tá faltando, conversa com o dono e monta o pedido. Muita vez o pedido é praticamente o mesmo da semana passada, com uma ou outra mudança.
+Camila Rocha: Então um botão de "repetir último pedido" ajudaria?
+Sérgio Lima: Ajudaria demais. Repetir e aí ele só altera as quantidades.
+Camila Rocha: E pra achar o produto, ele busca como? Por nome, por código?
+Sérgio Lima: Os antigos sabem o código de cor. Você fala o produto e o cara fala o código de quatro dígitos. Os novos buscam por nome. E, assim, se desse pra ler o código de barras com a câmera ia ser bom, porque às vezes o cliente mostra o produto e fala "quero esse aqui".
+Rafael Kenji: Código de barras é tranquilo de fazer, desde que o EAN esteja cadastrado no Protheus. Juliana, vocês têm o EAN de todos os produtos?
+Juliana Prado: Da maioria sim. Tem alguns produtos de fornecedor pequeno que não têm, mas é minoria.
+Rafael Kenji: Ok.
+Camila Rocha: E quantidade? O vendedor vende em caixa ou em unidade?
+Juliana Prado: Depende do produto. Tem produto que só vende em caixa fechada, tem produto que pode fracionar. E tem múltiplo de venda, tipo, esse aqui só vende de seis em seis unidades. Isso tá no cadastro do produto no Protheus.
+Sérgio Lima: E esse é um dos erros mais comuns. O vendedor escreve "dez" no talão e a digitadora não sabe se é dez caixas ou dez unidades.
+Camila Rocha: Então na tela de item a unidade tem que estar muito explícita, e o app já tem que validar o múltiplo. Se ele digitar sete num produto que é de seis em seis, o app avisa na hora.
+Sérgio Lima: Isso. Exatamente.
+00:20:02
+Mariana Duarte: Depois de montar os itens, o que vem?
+Sérgio Lima: Condição de pagamento. A maioria é boleto, vinte e oito dias. Tem cliente que tem vinte e oito, quarenta e dois. Tem cliente à vista. E tem uma coisa que eu ia esquecendo: pedido mínimo. O pedido mínimo é trezentos reais.
+Juliana Prado: E a condição de pagamento permitida depende do cliente, tá no cadastro dele. Não é qualquer cliente que pode ter quarenta e dois dias.
+Rafael Kenji: E a condição muda o preço? Tipo, prazo maior tem acréscimo?
+Juliana Prado: Tem. Isso a gente vê melhor na parte de preço, mas sim, tem acréscimo financeiro por prazo.
+Mariana Duarte: Beleza, deixo isso pro próximo bloco. Depois da condição, ele envia?
+Sérgio Lima: Ele confere o total com o cliente, envia, e hoje ele manda uma foto do talão pro cliente pelo WhatsApp, como comprovante. Se o app gerasse um PDF do pedido pra ele mandar no WhatsApp do cliente, seria uma maravilha.
+Camila Rocha: Dá pra usar o compartilhamento nativo do celular. Ele toca em compartilhar, escolhe o WhatsApp e escolhe o contato.
+Sérgio Lima: Isso, perfeito.
+Rafael Kenji: Uma pergunta técnica: hoje o número do pedido nasce onde? Porque, se o pedido é feito offline, ele não tem como ter o número do Protheus na hora.
+Juliana Prado: Hoje o número nasce no Protheus, quando a digitadora lança.
+Rafael Kenji: Então a minha sugestão é o app gerar um número próprio, tipo o código do vendedor mais um sequencial, e quando integrar a gente grava o número do Protheus junto. Aí o vendedor e o cliente sempre têm uma referência, mesmo antes de integrar.
+Juliana Prado: Faz sentido. A gente tem um campo livre no pedido de venda que dá pra gravar esse número do app.
+Mariana Duarte: E quando o cliente não compra nada? O vendedor registra alguma coisa?
+Sérgio Lima: Hoje não. E é um buraco, porque eu não sei se ele não foi no cliente ou se foi e o cliente não comprou.
+Roberto Albuquerque: Isso é importante pra mim. Registrar a visita sem venda com o motivo. Cliente fechado, sem dinheiro, estoque cheio, comprou da concorrência. Isso alimenta a positivação e me diz onde está o problema.
+Camila Rocha: Vocês têm essa lista de motivos pronta?
+Roberto Albuquerque: O app antigo tinha uma. Eu acho que dá pra recuperar. Sérgio, você tem aquela lista?
+Sérgio Lima: Eu tenho um print aqui no celular. Depois eu mando.
+Mariana Duarte: Ótimo. Então: registro de visita sem venda, com motivo de uma lista fechada, e o Sérgio manda a lista. Agora, e depois que o pedido foi enviado? O vendedor pode alterar ou cancelar?
+Juliana Prado: Essa é boa. Depois que o pedido tá liberado no Protheus pra faturamento, ninguém pode mexer, porque já vai pra separação no CD.
+Rafael Kenji: Então a regra seria: enquanto o pedido estiver só no celular ou aguardando aprovação, o vendedor pode alterar ou cancelar. Depois que integrou no Protheus, só o backoffice mexe.
+Juliana Prado: Isso.
+Sérgio Lima: É que às vezes o cliente liga meia hora depois e fala "esqueci de pedir tal coisa". Isso acontece muito.
+Roberto Albuquerque: Aí faz outro pedido, Sérgio. Pedido complementar.
+Sérgio Lima: Mas aí cai no pedido mínimo, né. Se ele esqueceu duas caixas, não dá trezentos reais.
+Roberto Albuquerque: Hum. É verdade. Deixa eu pensar... no mesmo dia, pro mesmo cliente, o complementar não precisa respeitar o mínimo. Pode ser assim?
+Juliana Prado: No Protheus a gente consegue tratar isso, só tem que ver se vai junto na mesma carga.
+Mariana Duarte: Vou anotar como regra a confirmar: pedido complementar no mesmo dia, para o mesmo cliente, isento do pedido mínimo. Juliana confirma se dá pra juntar na mesma carga.
+00:25:40
+Sérgio Lima: Alô? Gente, tão me ouvindo? Acho que eu travei.
+Mariana Duarte: Agora a gente tá te ouvindo, Sérgio. Você sumiu uns trinta segundos.
+Sérgio Lima: Desculpa, é o sinal aqui. Passou um caminhão, sei lá. (risos) Onde a gente parou?
+Mariana Duarte: No pedido complementar, a gente já anotou. Eu queria falar agora do status do pedido. Depois que o vendedor envia, o que ele precisa saber?
+Sérgio Lima: Se entrou, se foi faturado, e se teve corte. Hoje ele não sabe nada, ele fica sabendo quando o cliente liga reclamando.
+Rafael Kenji: Eu pensei numa sequência de status, vocês me corrigem: "aguardando envio", que é quando tá só no celular sem internet; "enviado"; "aguardando aprovação", quando tem desconto acima da alçada; "bloqueado por crédito"; "integrado", quando entrou no Protheus; e "faturado", com o número da nota. Faz sentido?
+Juliana Prado: Faz. Só não dá pra ter "entregue", porque a entrega é controlada em outro sistema, o TMS da transportadora, que não conversa com o Protheus direito.
+Rafael Kenji: Então termina em "faturado". Se o faturamento cortou algum item por falta de estoque, a gente mostra no pedido o que foi cortado.
+Sérgio Lima: Isso já resolve muito problema. E uma notificação quando cortar, se der.
+Rafael Kenji: Dá, notificação push quando o pedido for faturado com corte.
+Sérgio Lima: Posso trazer uma coisa que ninguém falou ainda? Bonificação.
+Mariana Duarte: Pode. O que é bonificação no caso de vocês?
+Sérgio Lima: É quando a gente dá produto de graça pro cliente. Tipo, o cliente comprou dez caixas, a gente bonifica uma. Ou é ação da indústria, o fornecedor paga a bonificação pra colocar o produto novo no mercado. Isso acontece toda semana.
+Juliana Prado: No Protheus a bonificação é um pedido separado, com um TES específico de bonificação, porque a tributação é diferente. Não pode estar no mesmo pedido da venda.
+Roberto Albuquerque: E bonificação sempre precisa de aprovação do supervisor. Sempre. Senão vira festa.
+Rafael Kenji: Então no app o vendedor poderia marcar um item como bonificado, e na integração a gente quebra em dois pedidos no Protheus, um de venda e um de bonificação, amarrados. Juliana, eu precisaria entender direitinho como funciona esse TES e se existe alguma amarração entre os dois pedidos hoje.
+Juliana Prado: Eu vou ver com a consultoria. Eu sei que tem regra, mas não sei de cabeça.
+Mariana Duarte: Anotado como pendência: Juliana levanta como funciona a bonificação no Protheus, TES e vínculo com o pedido de venda. E a regra de negócio: toda bonificação passa por aprovação do supervisor.
+Camila Rocha: Uma última pergunta desse bloco, só pra confirmar: é tudo no celular mesmo? Ninguém usa tablet?
+Sérgio Lima: Celular. Tablet ninguém usa, não cabe no bolso.
+Camila Rocha: E o supervisor? Ele aprova pelo celular também?
+Sérgio Lima: Eu passo o dia na rua igual o vendedor. Então aprovar tem que ser pelo celular. Agora, acompanhar a equipe, ver relatório, eu faço no computador à noite ou na sexta, que é o dia que eu fico no escritório.
+Camila Rocha: Então o supervisor tem o mesmo app, com uma área de aprovação, e um painel web pra acompanhamento.
+Sérgio Lima: Isso. Perfeito.
+Mariana Duarte: Ótimo. Fechamos perfis e fluxo, a gente tá bem no tempo.
+00:31:12
+Mariana Duarte: Terceiro bloco: catálogo, preço e desconto. Juliana, começa pelo catálogo? Quantos produtos são?
+Juliana Prado: Cadastrados no Protheus são uns seis mil e quinhentos, mas muita coisa é produto inativo, que saiu de linha. Ativo pra venda hoje são uns dois mil e trezentos.
+Rafael Kenji: Tem algum campo no cadastro que diz se o produto está ativo pra venda? Ou é por bloqueio?
+Juliana Prado: É pelo campo de bloqueio do produto, e a gente tem um campo customizado que diz se o produto aparece pra força de vendas. O app antigo usava esse campo.
+Rafael Kenji: Ótimo, então a gente filtra por ele.
+Camila Rocha: E foto dos produtos? Vocês têm?
+Juliana Prado: Temos de uns sessenta por cento, mais ou menos. Tá numa pasta na rede, com o nome do arquivo sendo o código do produto. Não tá no Protheus.
+Camila Rocha: Serve. Pro vendedor que busca por nome ajuda bastante ver a foto, principalmente quando tem produto parecido, tipo o mesmo biscoito em três sabores.
+Rafael Kenji: Só um cuidado: foto pesa. Dois mil e trezentos produtos com foto dá uns bons megas. A gente baixa as fotos só quando o celular estiver no Wi-Fi, e no 4G mostra sem foto. Pode ser?
+Sérgio Lima: Pode, pode. Vendedor não gosta de gastar plano.
+Mariana Duarte: Anotado: Juliana exporta as fotos da pasta da rede pra gente. Agora preço. Como funciona?
+Juliana Prado: Aí que complica. (risos) A gente tem uma tabela de preço por região: Sul de Minas, Campo das Vertentes e Zona da Mata. Cada cliente está vinculado a uma tabela. Além delas, tem uma tabela de redes, pra aquelas redes pequenas que o Roberto falou, e de vez em quando tem tabela promocional, quando tem campanha de indústria, que vale por um período.
+Rafael Kenji: E isso tudo está nas tabelas de preço padrão do Protheus? DA0, DA1?
+Juliana Prado: Isso, tabela de preço padrão. A promocional também, só que com data de vigência.
+Rafael Kenji: E o acréscimo por prazo de pagamento, que você comentou?
+Juliana Prado: Esse é um percentual por condição de pagamento. Vinte e oito dias é o preço de tabela. Vinte e oito, quarenta e dois tem um acréscimo de um e meio por cento. À vista tem um desconto de dois por cento. Tá configurado na condição de pagamento.
+Rafael Kenji: Beleza. Isso dá pra calcular no app, offline, sem problema. Agora, a pergunta chata: imposto. O vendedor precisa mostrar o preço com imposto pro cliente? Porque muita coisa de vocês deve ter substituição tributária.
+Juliana Prado: Ixe. Esse é o ponto chato mesmo. Bebida, quase tudo tem ST. E o cliente quer saber o preço final, quanto ele vai pagar no boleto. No app antigo mostrava o preço sem ST e dava muita confusão.
+Roberto Albuquerque: O cliente olha o boleto, vê o valor maior do que o vendedor falou, e acha que foi enganado.
+Rafael Kenji: O cálculo da ST no Protheus é bem complexo, depende do NCM, do estado, do regime do cliente, se ele é Simples ou não. Reproduzir isso dentro do app, offline, é arriscado, porque se a regra mudar no Protheus o app fica errado. O que eu proponho: quando tiver internet, o app pede pro Protheus calcular os impostos do pedido e mostra o valor exato. Quando estiver offline, mostra uma estimativa, com um aviso bem claro de que é estimado.
+Juliana Prado: E a estimativa você faz como?
+Rafael Kenji: Uma tabela simplificada de percentual médio de ST por NCM, que a gente baixa na sincronização. Não vai ser exato, mas chega perto. Agora, isso depende de existir uma forma de chamar o cálculo fiscal do Protheus via API. Eu sei que existe a função de cálculo fiscal, mas precisa expor isso num endpoint.
+Juliana Prado: Isso eu não sei se a consultoria já tem. Vou perguntar.
+Mariana Duarte: Pendência: Juliana verifica com a consultoria se existe endpoint pra cálculo de impostos do pedido. Decisão provisória: online mostra o imposto exato, offline mostra estimativa sinalizada. Roberto, de acordo?
+Roberto Albuquerque: De acordo. Desde que esteja escrito "estimado" bem grande.
+00:37:24
+Mariana Duarte: Agora desconto, que imagino que seja o assunto mais sensível.
+Roberto Albuquerque: É. Vou falar a regra como é hoje, que na verdade funciona mais na base da confiança do que no sistema. O vendedor pode dar até cinco por cento de desconto sozinho. De cinco a dez por cento, precisa do supervisor. Acima de dez, só comigo.
+Sérgio Lima: E hoje como funciona é: o vendedor me liga, eu falo "pode", e ele escreve no talão "autorizado Sérgio". (risos)
+Roberto Albuquerque: E aí ninguém sabe quem autorizou o quê. Esse é o problema.
+Rafael Kenji: Uma dúvida: o desconto é por item ou no total do pedido?
+Roberto Albuquerque: Hoje é por item.
+Sérgio Lima: Mas tem vez que o cliente fecha um pedido grande e quer um desconto no total. Tipo, "fecha em três mil que eu levo".
+Roberto Albuquerque: Aí o vendedor distribui nos itens. Eu prefiro que continue por item, porque o desconto no total esconde em qual produto a gente tá perdendo margem.
+Rafael Kenji: Ok, por item. Então, se o pedido tem um item com três por cento, outro com sete e outro com doze, qual alçada vale?
+Roberto Albuquerque: Hum. Boa pergunta.
+Juliana Prado: Acho que tem que valer o maior.
+Roberto Albuquerque: É, vale o maior desconto. Se tem um item com doze, vem pra mim o pedido inteiro.
+Rafael Kenji: Então a regra é: a maior porcentagem de desconto entre os itens define a alçada do pedido. Até cinco, aprovado direto; acima de cinco até dez, supervisor; acima de dez, diretor comercial.
+Roberto Albuquerque: Isso. E os percentuais têm que ser configuráveis, porque eu posso mudar isso no meio do ano.
+Rafael Kenji: Configurável por perfil, então. Precisa ser por vendedor também? Tipo, um vendedor mais experiente com alçada maior?
+Roberto Albuquerque: Não. Por enquanto não. Todo mundo igual, senão vira briga.
+Camila Rocha: E na tela, o vendedor vê na hora que aquele desconto vai precisar de aprovação? Tipo, ele digita sete por cento e o app já avisa "esse pedido vai pro supervisor"?
+Sérgio Lima: Tem que avisar, porque às vezes o vendedor prefere dar quatro e não depender de ninguém.
+Camila Rocha: Ótimo, então um aviso no item e um resumo antes de enviar.
+Roberto Albuquerque: Outra coisa. Margem. Eu queria que o supervisor, na hora de aprovar, visse a margem do pedido. Um semáforo: verde, amarelo, vermelho. O vendedor não pode ver a margem, de jeito nenhum.
+Rafael Kenji: A margem viria do custo médio do Protheus?
+Juliana Prado: Custo médio do produto, sim. Mas esse dado é sensível, não pode ficar salvo no celular do vendedor.
+Rafael Kenji: Não fica. O custo nunca vai pro aparelho do vendedor. A margem é calculada no servidor e só é exibida pra quem tem perfil de supervisor ou diretor, no momento da aprovação. E aí o app do supervisor precisa estar online pra aprovar, o que faz sentido.
+Roberto Albuquerque: Perfeito. E os limites do semáforo eu defino depois.
+Mariana Duarte: Anotado: Roberto define as faixas do semáforo de margem. E a aprovação em si? O supervisor recebe uma notificação, abre e aprova ou rejeita?
+Rafael Kenji: Isso. Notificação push, ele abre, vê os itens com desconto, a margem, e aprova ou rejeita com um comentário. Se rejeitar, o pedido volta pro vendedor, que pode ajustar e reenviar.
+Sérgio Lima: E se eu tiver dirigindo e não ver a notificação? O cliente tá lá esperando.
+Rafael Kenji: Na verdade o cliente não precisa esperar. O vendedor envia, o pedido fica "aguardando aprovação" e ele segue pro próximo cliente. Quando você aprovar, o pedido vai pro Protheus.
+Sérgio Lima: Ah, tá. Mas aí se eu demorar demais, o pedido perde a carga do dia.
+Mariana Duarte: Querem uma regra de escalonamento? Tipo, se o supervisor não responder em duas horas, vai pra outra pessoa?
+Roberto Albuquerque: Pra mim não, pelo amor de Deus. (risos) Eu não quero receber cento e vinte notificações por dia.
+Sérgio Lima: (risos)
+Roberto Albuquerque: Não, sério. Sem escalonamento automático por enquanto. Mas tem que ter um substituto. Quando o supervisor sai de férias, alguém aprova no lugar dele.
+Rafael Kenji: Então: sem escalonamento automático no MVP, mas com um supervisor substituto configurável por período. E no painel web aparece uma fila de pendentes com o tempo de espera, pra dar visibilidade.
+Roberto Albuquerque: Fechado.
+00:44:50
+Roberto Albuquerque: Ah, uma coisa que eu ia esquecendo. A comissão do RCA cai quando ele dá desconto. Seria muito bom ele ver no app quanto de comissão ele ganha naquele pedido. Aí ele mesmo segura o desconto.
+Mariana Duarte: A comissão é calculada onde hoje?
+Juliana Prado: Não é no Protheus. É numa planilha do controle comercial, que tem uma regra bem própria, com faixa de desconto, com produto foco, com meta... É uma planilha bem complicada.
+Rafael Kenji: Aí eu ficaria um pouco receoso de colocar no MVP. Se a regra mora numa planilha, a gente teria que primeiro transformar ela em regra de sistema. Se o app mostrar uma comissão errada, é problema na certa.
+Roberto Albuquerque: É, faz sentido. Pode deixar pra depois. Mas fica registrado que eu quero.
+Mariana Duarte: Registrado como fase dois: simulação de comissão no pedido, dependendo de formalizar a regra que hoje está em planilha. E produto em promoção? O vendedor precisa ver que um produto está em campanha?
+Sérgio Lima: Precisa. Uma etiqueta, um destaque. E se der, um filtro "mostrar só promoção", porque o vendedor usa isso pra puxar venda.
+Camila Rocha: Dá pra ter um selo no produto e um filtro no catálogo, sim.
+Sérgio Lima: E tem campanha do tipo "compre dez, leve onze".
+Rafael Kenji: Esse tipo de regra, de leve mais pague menos, eu também deixaria pra fase dois. É regra de combo, tem bastante caso de borda. No MVP o vendedor faria isso como bonificação, com aprovação, como a gente já combinou.
+Roberto Albuquerque: Tá, pode ser.
+Mariana Duarte: Ótimo. Então, resumindo o bloco. Catálogo filtrado pelo campo de força de vendas, com foto quando houver, baixada só no Wi-Fi. Busca por nome, código e código de barras. Preço pela tabela do cliente, com acréscimo da condição de pagamento e tabela promocional com vigência. Imposto exato online e estimado offline. Desconto por item, alçada definida pelo maior desconto, com cinco e dez por cento como limites configuráveis. Margem só pra supervisor e diretor, nunca no aparelho do vendedor. Substituto de supervisor configurável. Comissão e combos na fase dois. Falei alguma besteira?
+Juliana Prado: Não, tá certinho.
+Roberto Albuquerque: Tá ótimo.
+00:48:16
+Mariana Duarte: Bom, próximo bloco, que é o mais técnico: offline e integração. Sérgio, você já deu uma pista no começo da reunião, mas qual é a situação de sinal na região?
+Sérgio Lima: Ruim. (risos) Na cidade maior funciona, Varginha, Lavras, Três Corações. Mas boa parte dos clientes tá em cidade pequena e em distrito, zona rural. Tem lugar que só pega 3G, tem lugar que não pega nada. Tem mercearia que o dono pede pra gente ir pro fundo do quintal pra pegar sinal.
+Roberto Albuquerque: Eu diria que uns trinta por cento das visitas são em lugar sem sinal decente. Então, pra mim, offline não é opcional. Se o app não funcionar sem internet, não serve.
+Rafael Kenji: Total. Eu já estava contando com isso desde a proposta. Deixa eu explicar como eu imagino, e vocês me falam se faz sentido. O app trabalha sempre com uma base local no celular. Nela fica a carteira de clientes do vendedor, o catálogo, as tabelas de preço, as condições de pagamento, o histórico dos últimos pedidos e uma foto do estoque. O vendedor monta o pedido em cima dessa base local, sem precisar de internet nenhuma. O pedido fica numa fila no celular e, quando pega sinal, o app envia sozinho, em segundo plano. O vendedor não precisa fazer nada.
+Camila Rocha: E na tela a gente mostra sempre o estado da conexão e quantos pedidos estão na fila esperando envio. Pro vendedor ter segurança de que o pedido não se perdeu.
+Sérgio Lima: Isso é importante. No app antigo o pedido às vezes sumia e ninguém sabia se tinha chegado.
+Rafael Kenji: Esse é o maior cuidado técnico. O pedido só sai da fila do celular quando o servidor confirma que recebeu. E se o vendedor trocar de celular com pedido na fila, o app avisa antes.
+Juliana Prado: E de quanto em quanto tempo atualiza a base local? Porque estoque muda toda hora.
+Rafael Kenji: A minha proposta: uma sincronização completa no começo do dia, de preferência no Wi-Fi de casa, e ao longo do dia, sempre que tiver internet, uma sincronização incremental a cada quinze minutos, só com o que mudou. Estoque e preço principalmente.
+Juliana Prado: E se o vendedor ficar sem sincronizar dias? Tem vendedor que não abre o app no fim de semana e na segunda tá com tudo velho.
+Rafael Kenji: Aí a gente pode bloquear a criação de pedido se a base estiver muito velha. Tipo, mais de quarenta e oito horas sem sincronizar, o app pede pra sincronizar antes. Mas isso é uma decisão de negócio.
+Sérgio Lima: Bloquear é perigoso. Se ele estiver num lugar sem sinal na segunda de manhã, ele perde a venda.
+Roberto Albuquerque: Avisa, mas não bloqueia. Avisa bem grande.
+Rafael Kenji: Ok, aviso sem bloqueio. Mas aí entra o problema de preço, que é o que mais me preocupa. Imagina: o vendedor tira o pedido offline na segunda com o preço da tabela que ele tem no celular. Na terça ele pega sinal e envia. Só que na segunda à tarde o comercial mudou a tabela. Qual preço vale?
+Roberto Albuquerque: O que o vendedor combinou com o cliente. Sempre. Se o vendedor falou um preço, a palavra da empresa tem que valer.
+Juliana Prado: Mas, Roberto, e se a tabela mudou porque tinha um erro de cadastro? Tipo, alguém digitou o preço errado, a gente corrigiu, e o vendedor vendeu com o preço errado.
+Roberto Albuquerque: Hum. Aí é diferente.
+Rafael Kenji: Uma sugestão de meio-termo: o app grava no pedido a data e a hora em que ele foi criado e qual versão da tabela foi usada. Se o pedido chegar no servidor com a tabela que estava vigente na hora da criação, e dentro de um prazo razoável, vale o preço do vendedor. Se passou desse prazo, ou se a diferença for muito grande, o pedido cai pro backoffice analisar.
+Roberto Albuquerque: Qual prazo?
+Rafael Kenji: Eu chutaria setenta e duas horas, pra cobrir um fim de semana. Mas quem define são vocês.
+Roberto Albuquerque: Setenta e duas horas me parece razoável. Mas eu queria ouvir a Patrícia sobre isso, porque mexe em margem.
+Mariana Duarte: Então fica como proposta a validar: preço do momento da criação vale se o pedido sincronizar em até setenta e duas horas; fora disso, ou com divergência acima de um percentual a definir, vai pro backoffice. Roberto e Patrícia validam.
+00:54:03
+Mariana Duarte: E o estoque? O estoque que o vendedor vê é uma foto. Quando o pedido chega, pode não ter mais.
+Rafael Kenji: Isso. No MVP eu não faria reserva de estoque. O vendedor vê o estoque com a hora da última atualização, tipo "estoque às 10h32", e se na hora de faturar não tiver, o Protheus corta como já corta hoje, e o vendedor é notificado do corte, como a gente já falou.
+Juliana Prado: Mostra o estoque de qual CD? Porque a gente tem dois. Ah, não, na verdade, cada cliente é atendido por um CD. Então tem que mostrar o estoque do CD que atende aquele cliente.
+Rafael Kenji: Perfeito, estoque do CD do cliente. Isso está no cadastro do cliente?
+Juliana Prado: Está, por região de entrega.
+Sérgio Lima: E outra coisa. Tem cliente que não aceita receber pedido pela metade. Se não tem tudo, ele prefere não receber nada e comprar na semana que vem.
+Roberto Albuquerque: É verdade, tem cliente assim.
+Camila Rocha: Então a gente coloca um campo no pedido: "aceita faturamento parcial?" sim ou não. Por padrão, sim.
+Juliana Prado: No Protheus isso a gente consegue tratar, tem um campo que dá pra usar.
+Mariana Duarte: Ótimo. Agora a integração em si. Rafael, quer conduzir?
+Rafael Kenji: Quero. Juliana, me conta a situação do Protheus de vocês. Versão, onde está hospedado, e se já tem API REST rodando.
+Juliana Prado: A gente está na versão 12.1.2310. Migrou pra TOTVS Cloud no ano passado. API REST: tem as APIs padrão da TOTVS habilitadas pra cliente e produto, que uma integração com o e-commerce B2B usa. E a consultoria que atende a gente fez alguns endpoints customizados pro B2B, mas não sei exatamente quais.
+Rafael Kenji: E pedido de venda via API? Alguém já inclui pedido de venda no Protheus por API hoje?
+Juliana Prado: O B2B inclui, sim. Mas é bem simples, não tem desconto, não tem bonificação.
+Rafael Kenji: Ok. Isso é uma boa notícia, já tem um caminho aberto. A arquitetura que eu proponho é a seguinte: o app não fala direto com o Protheus. Ele fala com um serviço nosso, uma camada intermediária na nuvem. Essa camada recebe os pedidos, guarda, e coloca numa fila pra integrar com o Protheus. Se o Protheus estiver fora do ar, em manutenção, lento, o pedido fica na fila e entra quando ele voltar. O vendedor nunca fica travado por causa do ERP.
+Juliana Prado: Isso é bom, porque o Protheus tem janela de manutenção da TOTVS de madrugada, e de vez em quando fica fora em horário comercial também.
+Rafael Kenji: Exato. E essa camada também faz o caminho contrário: busca no Protheus as mudanças de cliente, produto, preço, estoque e títulos, e prepara pra sincronização com os celulares. Assim a gente não coloca cento e vinte celulares batendo no Protheus a cada quinze minutos.
+Juliana Prado: Ótimo. A TOTVS ia reclamar disso. (risos)
+Rafael Kenji: Agora, o ponto de atenção. A Nexo não desenvolve dentro do Protheus. A gente não programa em ADVPL. O nosso escopo na proposta é consumir as APIs que existem. Se a gente precisar de um endpoint novo, por exemplo o de cálculo de imposto, o de pedido com desconto e bonificação, ou o de liberação de crédito, quem desenvolve é a consultoria de vocês.
+Roberto Albuquerque: Peraaí. Isso não estava na proposta? Eu entendi que a integração estava incluída.
+Mariana Duarte: Está incluída, Roberto, do lado do aplicativo e da camada intermediária. Na proposta, no item de premissas, a gente colocou que o lado Protheus seria via APIs disponíveis ou desenvolvidas pela consultoria de vocês. Mas eu entendo que isso pode não ter ficado claro, e é exatamente por isso que eu queria trazer hoje. Prefiro falar agora do que em fevereiro.
+Roberto Albuquerque: Hum. Tá. Eu vou reler. Mas, Juliana, isso vai gerar custo com a consultoria?
+Juliana Prado: Provavelmente sim. Mas a gente tem um banco de horas com eles. Eu preciso entender o tamanho.
+Rafael Kenji: Pra ajudar, eu posso montar uma especificação técnica de cada endpoint que a gente precisa, com o que entra e o que sai. Aí a consultoria consegue estimar.
+Juliana Prado: Isso ajuda muito. E eu já marco uma conversa entre você e eles.
+Mariana Duarte: Então: Rafael especifica os endpoints necessários do lado Protheus; Juliana marca a reunião técnica com a consultoria e levanta a estimativa de horas. Fica registrado como risco do projeto: dependência da consultoria pro lado Protheus.
+Roberto Albuquerque: Registra. E eu quero saber o custo antes de aprovar, Juliana.
+Juliana Prado: Combinado.
+01:00:37
+Patrícia Nunes: Oi, gente, boa tarde. Desculpa o atraso, o fechamento hoje tá puxado.
+Mariana Duarte: Oi, Patrícia, boa tarde! Imagina, chegou na hora certa. A gente está terminando a parte de integração e já vai entrar em crédito.
+Patrícia Nunes: Ah, ótimo.
+Rafael Kenji: Antes de fechar integração, Juliana, só duas perguntas rápidas. Tem ambiente de homologação do Protheus que a gente possa usar?
+Juliana Prado: Tem. Mas a base dele é de uns oito meses atrás. Eu vou pedir pra TOTVS atualizar com uma cópia da produção.
+Rafael Kenji: Isso seria ótimo. A gente precisa do acesso o quanto antes, porque toda a parte de integração depende disso. E a segunda: cadastro de cliente novo. O vendedor vai cadastrar cliente pelo app?
+Sérgio Lima: Tinha que ter. Hoje o vendedor encontra um cliente novo, anota os dados num papel, manda foto do cartão CNPJ, e leva uma semana pra cadastrar.
+Patrícia Nunes: Desculpa entrar já falando, mas cadastro de cliente passa pelo financeiro. A gente faz consulta de CNPJ, Sintegra, Serasa, define limite de crédito. Não pode o vendedor cadastrar e já sair vendendo.
+Sérgio Lima: Não, não, mas ele podia pelo menos mandar os dados pelo app, em vez de papel.
+Rafael Kenji: Então seria um pré-cadastro. O vendedor digita o CNPJ, o app já puxa a razão social e o endereço de uma consulta pública, ele completa telefone, contato, tira foto da fachada se quiserem, e isso vai pra uma fila do financeiro aprovar. Só depois de aprovado o cliente aparece na carteira dele.
+Patrícia Nunes: Assim pode. Com aprovação do financeiro, pode.
+Mariana Duarte: Fechado: pré-cadastro de cliente no app, com aprovação do financeiro antes de liberar venda. Agora sim, Patrícia, crédito.
+01:03:22
+Patrícia Nunes: Tá. Então, como funciona o crédito hoje. Todo cliente tem um limite de crédito cadastrado no Protheus. O pedido, quando é lançado, o Protheus avalia: se o cliente tem título vencido há mais de cinco dias, ou se o valor do pedido mais o que ele já deve passa do limite, o pedido fica bloqueado por crédito. Aí a minha equipe analisa e libera ou não, na rotina de liberação de crédito do Protheus.
+Rafael Kenji: Essa avaliação é a padrão do Protheus ou tem customização?
+Patrícia Nunes: É a padrão, com uns ajustes. A regra dos cinco dias de tolerância é nossa.
+Rafael Kenji: Ok. Então a ideia é não reinventar isso no app. O pedido entra no Protheus normalmente, o Protheus bloqueia se for o caso, e o app só mostra o status "bloqueado por crédito" pro vendedor. Quando a sua equipe liberar, o status muda pra integrado.
+Patrícia Nunes: Perfeito. Só que eu queria uma coisa a mais. Hoje o vendedor não sabe que o cliente está devendo. Ele tira um pedido enorme, o pedido trava, e o cliente fica esperando mercadoria que não vai chegar. Se o vendedor soubesse antes, ele mesmo cobrava o cliente na visita.
+Roberto Albuquerque: Isso. O vendedor é o melhor cobrador que a gente tem, porque ele tá lá na frente do cliente.
+Patrícia Nunes: Mas eu não quero que o vendedor veja o limite de crédito do cliente. Não é informação pra ficar circulando, e tem vendedor que trabalha pra outras empresas também.
+Roberto Albuquerque: Ah, Patrícia, mas se ele não souber o limite, como é que ele sabe até quanto pode vender?
+Patrícia Nunes: Ele não precisa saber o valor. Ele precisa saber se pode ou não.
+Rafael Kenji: Uma sugestão: o app mostra uma sinalização simples no cliente. Por exemplo, "pendência financeira" quando tem título vencido, com a quantidade de títulos e o valor total vencido, que o vendedor vai precisar pra cobrar. E, na hora de fechar o pedido, o app indica "dentro do limite" ou "acima do limite, vai para análise", sem mostrar o valor do limite.
+Patrícia Nunes: O valor vencido pode mostrar, sim, porque ele vai cobrar. O limite não.
+Roberto Albuquerque: Tá, por mim funciona.
+Camila Rocha: E quando ele abre o cliente, essa pendência aparece logo de cara, antes de começar o pedido. Pra ele ter a conversa da cobrança primeiro.
+Patrícia Nunes: Isso, exatamente. Na primeira tela.
+Sérgio Lima: E se desse pra mandar a segunda via do boleto pro cliente pelo app... o cliente sempre fala "perdi o boleto".
+Patrícia Nunes: Nossa, isso ia ajudar demais.
+Rafael Kenji: Isso depende de gerar o PDF do boleto a partir do Protheus ou do banco, é mais um endpoint. Eu colocaria na fase dois, pra não carregar o MVP.
+Patrícia Nunes: Tá. Fase dois, mas logo. (risos)
+Mariana Duarte: Patrícia, antes de você chegar, a gente discutiu uma regra de preço que o Roberto queria validar com você. Quando o vendedor tira o pedido offline e só sincroniza depois, se a tabela de preço mudar nesse meio-tempo, a proposta é valer o preço da hora do pedido se ele chegar em até setenta e duas horas. Depois disso, ou com diferença grande, vai pro backoffice analisar.
+Patrícia Nunes: Setenta e duas horas... olha, em geral eu concordo, mas "diferença grande" tem que ter número. Eu colocaria uns dois por cento. Acima de dois por cento de diferença no valor do pedido, vai pra análise.
+Roberto Albuquerque: Dois por cento é pouco, Patrícia. Tem produto que sobe cinco por cento de uma vez quando a indústria reajusta.
+Patrícia Nunes: Mas aí é justamente o caso que eu quero ver, Roberto.
+Roberto Albuquerque: (risos) Tá bom. Vamos fazer assim: a gente fecha esse número entre nós dois e manda pra Mariana.
+Mariana Duarte: Combinado. Fica como pendência: Roberto e Patrícia definem o percentual de tolerância. E Patrícia, você conseguiria mandar a regra de crédito formalizada, por escrito? A dos cinco dias, como é o cálculo do limite, quem libera?
+Patrícia Nunes: Consigo. Até segunda-feira eu mando.
+01:09:48
+Mariana Duarte: Próximo ponto: o painel do supervisor. Roberto, o que você e os supervisores precisam ver?
+Roberto Albuquerque: Meta contra realizado por vendedor. Em valor e em positivação. Pedidos do dia. Pedidos pendentes de aprovação. E pra mim, uma visão consolidada de todas as regionais. E, se der, um mapa mostrando onde foram feitas as visitas.
+Sérgio Lima: Aí, Roberto, cuidado com isso.
+Roberto Albuquerque: Com o mapa?
+Sérgio Lima: É. O RCA é autônomo. O jurídico já falou uma vez, lá atrás, que se a gente ficar controlando horário e rastreando onde ele anda, isso pode virar vínculo empregatício. Tem empresa que perdeu processo por isso. E os vendedores não vão gostar nada de ser rastreados.
+Roberto Albuquerque: Mas eu não quero rastrear ninguém. Eu quero saber se o pedido foi tirado no cliente ou na casa do vendedor.
+Rafael Kenji: Tecnicamente dá pra fazer de um jeito bem restrito: o app captura a localização só no momento em que o pedido é enviado ou a visita é registrada. Nada de rastreamento contínuo, nada em segundo plano. O mapa mostra pontos de pedido, não o trajeto.
+Sérgio Lima: Assim é menos pior. Mas eu acho que tem que passar pelo jurídico.
+Roberto Albuquerque: Tem razão. Eu levo pro jurídico.
+Mariana Duarte: Então: localização capturada apenas no envio do pedido e no registro de visita, sem rastreamento contínuo, condicionado à validação do jurídico. Roberto leva pro jurídico. Se o jurídico não aprovar, sai do MVP.
+Roberto Albuquerque: Fechado.
+Camila Rocha: E as metas, de onde vêm?
+Roberto Albuquerque: De uma planilha do controle comercial. Todo mês eles montam a meta de cada vendedor.
+Rafael Kenji: Pra não depender de mais um endpoint no Protheus, no MVP o painel pode ter um upload dessa planilha. Todo início de mês o controle comercial sobe a planilha num modelo padrão e pronto.
+Roberto Albuquerque: Pode ser. Eu mando o modelo que a gente usa hoje.
+Camila Rocha: Sérgio, quando você abre o painel, qual é a primeira coisa que você quer ver?
+Sérgio Lima: Quem não vendeu nada hoje. (risos) Sério. Quem não vendeu nada e quem está muito abaixo da meta. E os pedidos esperando eu aprovar.
+Camila Rocha: Ótimo, isso me dá a hierarquia da tela.
+01:14:05
+Mariana Duarte: Agora requisitos técnicos, mais rápido. Rafael?
+Rafael Kenji: Vou fazer em formato pergunta e resposta. Primeiro: plataforma. Pelo que o Sérgio falou, é quase tudo Android. Minha proposta é MVP só Android, versão 10 ou superior. iPhone fica pra depois, se precisar.
+Sérgio Lima: Tem uns celulares com Android 9 ainda na equipe. Não sei quantos.
+Roberto Albuquerque: Quem tiver celular muito velho, a gente ajuda a trocar. Tem uma linha de financiamento com uma operadora que a gente pode oferecer. E os dois ou três de iPhone a gente empresta um Android da empresa.
+Mariana Duarte: Pendência: Sérgio faz um levantamento dos modelos e versões de Android da equipe, começando pelo pessoal do piloto.
+Rafael Kenji: Segundo: login. Juliana, vocês usam Microsoft 365, né?
+Juliana Prado: Usamos. Os funcionários têm conta da Microsoft. Os supervisores têm. Mas os RCAs não, eles não têm e-mail da empresa.
+Rafael Kenji: Então eu proporia: supervisores, diretoria e backoffice entram com a conta Microsoft, login único. RCAs entram com e-mail e senha, com código de verificação por SMS no primeiro acesso, e o login fica vinculado ao aparelho.
+Juliana Prado: E quando o RCA sai da empresa? A rotatividade é grande.
+Sérgio Lima: É grande mesmo. Na minha equipe saíram três só esse ano.
+Rafael Kenji: Bloqueio remoto. Quando ele é desativado no painel, na próxima vez que o app conectar ele apaga a base local. E a base local fica criptografada no aparelho, então se o celular for roubado ninguém consegue ler os dados.
+Juliana Prado: Isso é importante por causa da LGPD. A maioria dos clientes é pessoa jurídica, mas a gente tem alguns produtores rurais pessoa física, com CPF.
+Rafael Kenji: Anotado. Base criptografada e apagamento remoto entram no MVP. Terceiro: volume. Vocês falaram seiscentos pedidos por dia, pico de novecentos, média de dezoito itens, cento e vinte vendedores, quatro mil e duzentos clientes, dois mil e trezentos produtos ativos. Está certo?
+Juliana Prado: Certo.
+Rafael Kenji: Isso é tranquilo pra arquitetura que eu falei. Meta de desempenho: abrir o catálogo e buscar um produto em menos de dois segundos num celular simples, e montar um pedido de cinquenta itens sem travar.
+Sérgio Lima: Tem pedido de oitenta itens, viu? Cliente grande.
+Rafael Kenji: Então eu coloco cem itens como teste. Último: distribuição do app. Eu sugiro publicar na Play Store como app privado, distribuído só pra conta da empresa, ou como app não listado. Assim a atualização é automática, sem mandar APK por WhatsApp.
+Juliana Prado: Por favor, sem APK por WhatsApp. (risos) Só não quero ter que gerenciar MDM nos celulares dos RCAs, porque o celular é deles.
+Rafael Kenji: Sem MDM. A gente vai pelo caminho do app não listado, que não precisa de gerenciamento de aparelho.
+Juliana Prado: Ótimo. Ah, e suporte? Quem atende o vendedor quando o app der problema? Minha equipe de TI são três pessoas.
+Mariana Duarte: Boa pergunta. Na proposta tem três meses de operação assistida depois do go-live, com a gente atendendo o segundo nível. O primeiro nível, a dúvida do dia a dia, a minha sugestão é o backoffice de pedidos, que vai conhecer o app melhor do que ninguém. Mas isso a gente detalha num documento de suporte separado.
+Juliana Prado: Tá, mas eu quero ver isso antes do piloto.
+Mariana Duarte: Combinado, entra como entregável antes do piloto.
+01:20:31
+Mariana Duarte: Bom, a gente está com dez minutos até o horário do Roberto, então vamos pro mais importante: o que entra no MVP. Eu vou ler o que eu entendi, e vocês me corrigem. Entra no MVP: app Android para vendedor e supervisor, funcionando offline. Roteiro do dia com a carteira do vendedor. Ficha do cliente com histórico dos últimos pedidos e pendência financeira. Catálogo com busca por nome, código e código de barras, foto quando tiver, e selo de promoção. Montagem do pedido com unidade e múltiplo validados, repetir último pedido, condição de pagamento, pedido mínimo, desconto por item com alçadas, item bonificado com aprovação, e o campo de aceita faturamento parcial. PDF do pedido pra compartilhar no WhatsApp. Registro de visita sem venda com motivo. Status do pedido até faturado, com notificação de corte. Aprovação pelo supervisor no celular, com semáforo de margem e substituto. Pré-cadastro de cliente com aprovação do financeiro. Painel web com meta e realizado, positivação, pedidos do dia, pendentes de aprovação e upload de metas. Tela de backoffice com pedidos com problema. Integração com o Protheus pela camada intermediária. Segurança: base criptografada, bloqueio e apagamento remoto, login Microsoft pra funcionários e e-mail com SMS pros RCAs.
+Mariana Duarte: Fica pra fase dois: iPhone, simulação de comissão, combos do tipo leve mais pague menos, segunda via de boleto, reserva de estoque, e o mapa de visitas, que depende do jurídico. Está certo?
+Roberto Albuquerque: O mapa: se o jurídico liberar, eu quero ele no MVP, tá?
+Mariana Duarte: Entendido: o mapa entra se o jurídico liberar a tempo. Mais alguma coisa?
+Juliana Prado: Ficou faltando o imposto: exato online e estimado offline.
+Mariana Duarte: Bem lembrado, entra no MVP, dependendo do endpoint da consultoria. E a bonificação também depende do levantamento que você vai fazer.
+Rafael Kenji: Uma observação importante: essa lista ficou maior do que o escopo macro da proposta. Pré-cadastro de cliente, roteiro do dia, registro de visita, código de barras e o imposto online não estavam detalhados lá. Eu preciso reestimar antes de comprometer data.
+Roberto Albuquerque: Mas dá ou não dá pra ter isso pro começo do ano? Eu queria o piloto rodando antes do carnaval. Fevereiro é mês forte pra gente.
+Rafael Kenji: Sendo bem honesto, Roberto, antes do carnaval eu acho muito arriscado. A gente tem o recesso de fim de ano, de vinte e três de dezembro a quatro de janeiro, e o maior risco nem é o app, é o lado Protheus. Eu dependo do acesso à homologação e dos endpoints da consultoria. Se eu tiver o acesso até o dia dezoito e os endpoints até meados de janeiro, um piloto em primeiro de março é realista.
+Roberto Albuquerque: Primeiro de março... é depois do carnaval.
+Rafael Kenji: É. E eu prefiro te dar uma data que eu consigo cumprir.
+Roberto Albuquerque: (pausa) Tá. Eu prefiro isso também. Mas se der pra antecipar, antecipa.
+Mariana Duarte: Pode deixar. E se a consultoria atrasar, o Rafael já tem um plano B.
+Rafael Kenji: Isso. A gente desenvolve a nossa camada contra uma simulação do Protheus, e quando os endpoints ficarem prontos é só plugar. O app não fica parado. Mas sem os endpoints não tem piloto de verdade.
+Mariana Duarte: Pro piloto, Sérgio, a ideia seria a sua equipe?
+Sérgio Lima: Pode ser a minha. Eu escolho uns quinze, misturando os bons de celular com os que têm mais dificuldade. Se funcionar pro seu Antônio, funciona pra todo mundo. (risos)
+Camila Rocha: Eu adoraria conversar com o seu Antônio, inclusive. E com mais dois ou três vendedores, pra testar o protótipo.
+Sérgio Lima: Eu arrumo. Sexta-feira é o dia que eles vêm pro escritório.
+01:27:14
+Mariana Duarte: Ótimo. Então deixa eu fechar os próximos passos com responsável e data, que eu sei que o Roberto precisa sair. Juliana: libera o acesso ao ambiente de homologação do Protheus, pede a atualização da base e manda a documentação das APIs existentes até sexta, dia onze. E marca a reunião técnica do Rafael com a consultoria.
+Juliana Prado: Sexta eu consigo o acesso e a documentação. A base atualizada depende da TOTVS, pode levar mais uns dias.
+Mariana Duarte: Ok, a base atualizada fica até o dia dezoito. Juliana também: levantamento da bonificação no Protheus, verificação do endpoint de imposto, confirmação do pedido complementar na mesma carga, e exportar as fotos dos produtos. Pode ser até o dia dezoito também?
+Juliana Prado: Pode.
+Mariana Duarte: Patrícia: regra de crédito formalizada até segunda, dia catorze. E junto com o Roberto, o percentual de tolerância de preço.
+Patrícia Nunes: Ok.
+Mariana Duarte: Sérgio: lista de motivos de não venda, lista dos quinze vendedores do piloto com modelo e versão do celular, e organizar a conversa da Camila com os vendedores numa sexta. Até o dia quinze?
+Sérgio Lima: Até o dia quinze, fechado.
+Mariana Duarte: Roberto: validar a localização com o jurídico, mandar as faixas do semáforo de margem e o modelo da planilha de metas. Tem uma data pra isso?
+Roberto Albuquerque: O jurídico eu não controlo, mas eu peço essa semana. O resto até o dia dezoito.
+Mariana Duarte: Do nosso lado: eu mando a ata e o documento de requisitos versão um até segunda, dia catorze, pra vocês validarem. O Rafael manda a especificação dos endpoints pra consultoria até o dia dezesseis, e a reestimativa com cronograma revisado até o dia dezoito. E a Camila apresenta o protótipo navegável na próxima reunião, dia dezessete, quinta-feira que vem, às duas da tarde. Funciona pra todo mundo?
+Juliana Prado: Pra mim funciona.
+Sérgio Lima: Dezessete eu tô na rua de novo, mas eu entro pelo celular, igual hoje. (risos)
+Roberto Albuquerque: Eu entro. Patrícia, você não precisa, né?
+Patrícia Nunes: Só se tiver tela de crédito no protótipo.
+Camila Rocha: Vai ter a ficha do cliente com a pendência financeira. Seria bom você ver.
+Patrícia Nunes: Então eu entro na primeira meia hora.
+Mariana Duarte: Perfeito. Eu mando o convite hoje ainda. Alguém quer acrescentar alguma coisa antes de encerrar?
+Roberto Albuquerque: Só agradecer. Foi bem produtivo, eu saí daqui com uma visão muito mais clara. E, Mariana, a questão da consultoria, eu quero ver isso com calma, tá? Me manda o trecho da proposta.
+Mariana Duarte: Mando hoje junto com o convite. Obrigada a todos, de verdade. Roberto, bom fornecedor aí. (risos)
+Roberto Albuquerque: (risos) Valeu, gente. Tchau.
+Juliana Prado: Tchau, pessoal, obrigada.
+Patrícia Nunes: Tchau, obrigada.
+Sérgio Lima: Valeu, gente, boa tarde. Vou voltar pra estrada aqui.
+Camila Rocha: Tchau, Sérgio, boa viagem!
+Rafael Kenji: Tchau, pessoal.
+Mariana Duarte: Tchau, tchau.
+A reunião terminou após 01:32:47 👋

@@ -1,0 +1,339 @@
+ARQUIVO: turno-3.json
+```json
+{
+  "turno": 3,
+  "escopo": [
+    {
+      "classificacao": "Escopo previsto",
+      "assunto": "Cálculo diário de ruptura nas 120 lojas no Data Lake e painel no Interact (Fase 1)",
+      "tratamento": "Incluído na primeira entrega do projeto: cálculo diário no Data Lake (camadas Bronze, Silver e Gold), cálculo mensal da Curva ABC por loja, painel no Interact com visões por loja, regional, categoria e curva ABC, listagem de produtos em ruptura, filtros obrigatórios, controle de acesso por perfil (RLS) e alerta por e-mail para ruptura em Curva A.",
+      "evidencias": [
+        {
+          "id": "T-016",
+          "horario": "00:00:00"
+        },
+        {
+          "id": "T-070",
+          "horario": "00:22:24"
+        },
+        {
+          "id": "T-086",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-088",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-091",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "classificacao": "Fase 2",
+      "assunto": "Cálculo de venda perdida com ruptura (média de venda dos últimos 28 dias vezes os dias em ruptura)",
+      "tratamento": "Reconhecido na reunião como demanda futura e explicitamente postergado para a segunda fase do projeto, priorizando na Fase 1 a entrega correta do indicador de ruptura.",
+      "evidencias": [
+        {
+          "trecho": "Analista de Requisitos, eu queria ver também quanto a gente perde de venda com a ruptura. Média de venda dos últimos 28 dias vezes os dias em ruptura."
+        },
+        {
+          "trecho": "Não, deixa pra segunda fase. Primeiro o indicador certo."
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "classificacao": "Fora do escopo",
+      "assunto": "Indicadores de ruptura no Centro de Distribuição (CD), ruptura no e-commerce e previsão de demanda",
+      "tratamento": "Explicitamente excluídos do escopo do projeto, pois o CD possui indicador próprio, o e-commerce pertence a outra equipe e previsão de demanda não faz parte desta iniciativa.",
+      "evidencias": [
+        {
+          "trecho": "Não entra. O CD tem indicador próprio, e o e-commerce é outro time. Previsão de demanda também não é desse projeto."
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "classificacao": "Já encaminhado/esclarecido",
+      "assunto": "Permanência de produtos em promoção no cálculo e agrupamento de itens sem categoria cadastrada como 'Sem categoria'",
+      "tratamento": "Esclarecido e aprovado na reunião que produtos em promoção permanecem no cálculo de ruptura normalmente e produtos sem categoria no cadastro são mantidos sob a categoria 'Sem categoria' para cobrança cadastral.",
+      "evidencias": [
+        {
+          "id": "T-034",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-075",
+          "horario": "00:22:24"
+        },
+        {
+          "id": "T-076",
+          "horario": "00:22:24"
+        }
+      ]
+    },
+    {
+      "classificacao": "Fora do roteiro",
+      "assunto": "Problema operacional de produtos vencidos na prateleira na Regional Sul",
+      "tratamento": "Relatado pela Gerente Regional Sul como problema operacional em que itens vencidos constam no saldo de estoque mas não podem ser vendidos; a Gerente de Supply Chain esclareceu tratar-se de outro assunto fora do indicador de ruptura, recomendando apenas o registro.",
+      "evidencias": [
+        {
+          "trecho": "no Sul a gente tem muito problema de produto vencido na prateleira. Ele conta como estoque, mas não dá pra vender."
+        },
+        {
+          "trecho": "Isso é outro assunto, <GERENTE_REGIONAL_SUL>, mas é bom registrar."
+        }
+      ]
+    },
+    {
+      "classificacao": "Fora do roteiro",
+      "assunto": "Autorização de gravação e transcrição da reunião e aviso de entrada posterior da área de BI",
+      "tratamento": "Consentimento expresso obtido dos participantes presentes para gravação e transcrição da reunião para levantamento de requisitos.",
+      "evidencias": [
+        {
+          "id": "T-008",
+          "horario": "00:00:00"
+        },
+        {
+          "id": "T-009",
+          "horario": "00:00:00"
+        },
+        {
+          "id": "T-010",
+          "horario": "00:00:00"
+        },
+        {
+          "id": "T-011",
+          "horario": "00:00:00"
+        }
+      ]
+    }
+  ],
+  "cobertura_roteiro": [
+    {
+      "pergunta": "Eixo temático: Regras e perfis",
+      "cobertura": "Respondida",
+      "o_que_faltou": "Envio da lista de vínculo usuário-loja pela Gerente de Supply Chain para configuração do RLS no Interact.",
+      "pergunta_follow_up": "Quando a lista atualizada de vínculo entre gerentes e suas respectivas lojas será enviada ao time de BI para configurar a segurança por linha (RLS) no Interact?",
+      "evidencias": [
+        {
+          "id": "T-013",
+          "horario": "00:00:00"
+        },
+        {
+          "id": "T-020",
+          "horario": "00:00:00"
+        },
+        {
+          "id": "T-022",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-086",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-088",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-089",
+          "horario": "00:28:36"
+        }
+      ]
+    },
+    {
+      "pergunta": "Eixo temático: Regras e exceções",
+      "cobertura": "Parcial",
+      "o_que_faltou": "Definição sobre inclusão ou exclusão de medicamentos controlados no cálculo (Em aberto) e aprovação da diretoria para aplicar a regra de dois dias zerado por loja (Regional Norte, Pelotas e Rio Grande).",
+      "pergunta_follow_up": "A diretoria aprovou a regra de carência de dois dias zerado por loja para a Regional Norte, Pelotas e Rio Grande, e qual será a decisão final sobre incluir ou excluir medicamentos controlados do cálculo?",
+      "evidencias": [
+        {
+          "id": "T-036",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-037",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-041",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-075",
+          "horario": "00:22:24"
+        },
+        {
+          "id": "T-104",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "pergunta": "Eixo temático: Pré-condições e bloqueios",
+      "cobertura": "Parcial",
+      "o_que_faltou": "Alinhamento formal da divergência sobre a janela de vendas do mix (60 dias vs. 90 dias retomado no resumo final), envio da lista de sazonais com definição de manutenção e confirmação do limite de linhas do conector do Interact.",
+      "pergunta_follow_up": "Confirma-se que a janela vigente para composição do mix é de 60 dias (e não 90 dias), como será mantida a lista de produtos sazonais após o envio inicial, e qual é o limite exato de linhas por consulta do conector do Interact?",
+      "evidencias": [
+        {
+          "id": "T-024",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-032",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-077",
+          "horario": "00:22:24"
+        },
+        {
+          "id": "T-094",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-112",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "pergunta": "Eixo temático: Prazos e valores",
+      "cobertura": "Parcial",
+      "o_que_faltou": "Conferência da regra da curva ABC com a planilha de Supply Chain e verificação da viabilidade de carga histórica de 12 meses no ERP Nexus para o prazo de fim de fevereiro de 2027.",
+      "pergunta_follow_up": "O ERP Nexus dispõe da posição diária de estoque dos últimos 12 meses para viabilizar a carga histórica dentro do prazo de fim de fevereiro de 2027, e a planilha da curva ABC já foi conferida?",
+      "evidencias": [
+        {
+          "id": "T-026",
+          "horario": "00:05:00"
+        },
+        {
+          "id": "T-046",
+          "horario": "00:10:03"
+        },
+        {
+          "id": "T-048",
+          "horario": "00:10:03"
+        },
+        {
+          "id": "T-073",
+          "horario": "00:22:24"
+        },
+        {
+          "id": "T-108",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-109",
+          "horario": "00:33:43"
+        },
+        {
+          "id": "T-111",
+          "horario": "00:33:43"
+        }
+      ]
+    },
+    {
+      "pergunta": "Eixo temático: Integrações",
+      "cobertura": "Parcial",
+      "o_que_faltou": "Identificação da tabela origem no Data Lake onde consta o estoque reservado para retirada de e-commerce.",
+      "pergunta_follow_up": "Em qual tabela da camada Bronze do Data Lake está armazenado o estoque reservado para retirada de e-commerce e como ele se relaciona com a tabela diária de estoque do Nexus?",
+      "evidencias": [
+        {
+          "id": "T-016",
+          "horario": "00:00:00"
+        },
+        {
+          "id": "T-054",
+          "horario": "00:15:54"
+        },
+        {
+          "id": "T-056",
+          "horario": "00:15:54"
+        },
+        {
+          "id": "T-064",
+          "horario": "00:15:54"
+        },
+        {
+          "id": "T-070",
+          "horario": "00:22:24"
+        },
+        {
+          "id": "T-084",
+          "horario": "00:28:36"
+        }
+      ]
+    },
+    {
+      "pergunta": "Eixo temático: Notificações",
+      "cobertura": "Parcial",
+      "o_que_faltou": "Definição técnica do mecanismo de disparo, remetente, template e horário do alerta por e-mail ao gerente da loja quando um item da curva A zerar.",
+      "pergunta_follow_up": "Qual ferramenta será responsável pelo disparo do alerta por e-mail aos gerentes de loja quando um item curva A zerar (Interact ou pipeline do Data Lake) e qual deve ser o conteúdo e horário do envio?",
+      "evidencias": [
+        {
+          "id": "T-091",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-092",
+          "horario": "00:28:36"
+        }
+      ]
+    },
+    {
+      "pergunta": "Eixo temático: Auditoria",
+      "cobertura": "Parcial",
+      "o_que_faltou": "Confirmação do prazo exato em dias de retenção quente na camada Bronze de estoque antes da movimentação para armazenamento frio (trecho inaudível).",
+      "pergunta_follow_up": "Qual é o prazo exato em dias em que os dados permanecem na camada Bronze de estoque antes de serem movidos para o armazenamento frio?",
+      "evidencias": [
+        {
+          "id": "T-062",
+          "horario": "00:15:54"
+        }
+      ]
+    },
+    {
+      "pergunta": "Eixo temático: Escopo",
+      "cobertura": "Respondida",
+      "o_que_faltou": "",
+      "pergunta_follow_up": "",
+      "evidencias": [
+        {
+          "id": "T-098",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-100",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-102",
+          "horario": "00:28:36"
+        },
+        {
+          "id": "T-114",
+          "horario": "00:33:43"
+        }
+      ]
+    }
+  ]
+}
+```
