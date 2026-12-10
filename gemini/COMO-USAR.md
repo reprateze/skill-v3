@@ -37,7 +37,7 @@ comando de novo. Esse ciclo é normal: é a conferência fazendo o papel de trav
 
 ## Resposta longa
 
-A habilidade pede que o Gemini divida uma resposta longa em vários blocos, cada um um JSON completo. O script junta
+A habilidade pede que o Gemini divida uma resposta longa em vários blocos de código, cada um um JSON completo. O script junta
 sozinho. Se ainda assim ele escrever `CONTINUA`, diga "continue" e passe todos os pedaços:
 `python gemini/passo.py 1 r1.txt r2.txt`.
 

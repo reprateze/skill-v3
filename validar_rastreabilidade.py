@@ -6,20 +6,20 @@ Confere, sem LLM, o que as "Conferências antes de entregar" das skills pedem:
 
   Transcrição enviada x base (Etapa 0):
     - todo [T-XXX] da transcrição enviada existe na base, na mesma ordem, com o mesmo horário e falante;
-    - blocos removidos estão registrados no limpeza.md;
+    - falas removidas estão registradas no limpeza.md;
     - números, negações, marcadores do Presidio e [inaudível] continuam presentes;
     - palavras que não existiam na fala original (sinal de reescrita).
 
   Saídas da IA e documento (JSON ou Markdown):
-    - todo [T-XXX] citado existe (e não aponta para bloco removido);
+    - todo [T-XXX] citado existe (e não aponta para fala removida);
     - o horário citado junto do ID bate com a base;
-    - todo trecho entre aspas existe literalmente no bloco citado na mesma linha;
+    - todo trecho entre aspas existe literalmente na fala citada na mesma linha;
     - linhas de tabela sem nenhuma evidência [T-XXX];
     - no JSON: estrutura, listas fechadas (status/tipos/fase), evidências obrigatórias e coerência
       (critério aponta para requisito existente; requisito em aberto tem pendência ligada).
 
 Uso:
-  python validar_rastreabilidade.py --base saida/blocos.json \\
+  python validar_rastreabilidade.py --base saida/falas.json \\
       --preparada saida/transcricao.md --relatorio-preparacao saida/limpeza.md \\
       requisitos.json levantamento-requisitos.md \\
       --saida-relatorio validacao.md
@@ -106,10 +106,11 @@ def marcadores(s: str):
 
 
 def ler_blocos(caminho: Path):
-    """Lê blocos.json ou um .md no formato [T-001] [HH:MM:SS] Nome: fala."""
+    """Lê falas.json ou um .md no formato [T-001] [HH:MM:SS] Nome: fala."""
     if caminho.suffix.lower() == ".json":
         dados = json.loads(caminho.read_text(encoding="utf-8"))
-        return {b["id"]: b for b in dados["blocos"]}, [b["id"] for b in dados["blocos"]]
+        lista = dados.get("falas") or dados["blocos"]
+        return {b["id"]: b for b in lista}, [b["id"] for b in lista]
     blocos, ordem = {}, []
     for n, linha in enumerate(caminho.read_text(encoding="utf-8").splitlines(), 1):
         m = RE_LINHA_BLOCO.match(linha.strip())
@@ -175,7 +176,7 @@ def validar_preparada(base, ordem_base, prep, ordem_prep, rel_texto, arq, A: Ach
         b = prep[bid]
         ln = b["linha"]
         if bid in vistos or "duplicado_linha" in b:
-            A.erro(arq, ln, f"{bid} aparece mais de uma vez (não juntar nem dividir blocos)")
+            A.erro(arq, ln, f"{bid} aparece mais de uma vez (não juntar nem dividir falas)")
         vistos.add(bid)
         if bid not in base:
             A.erro(arq, ln, f"{bid} não existe na transcrição base (ID inventado ou renumerado)")
@@ -245,7 +246,7 @@ def checar_id(bid, base, prep, arq, ln, A):
         A.erro(arq, ln, f"{bid} citado não existe na transcrição base")
         return False
     if prep is not None and bid not in prep:
-        A.aviso(arq, ln, f"{bid} citado foi removido na preparação (bloco de ruído?)")
+        A.aviso(arq, ln, f"{bid} citado foi removido na preparação (fala de ruído?)")
     return True
 
 
@@ -266,7 +267,7 @@ def checar_citacao(cit, ids_linha, base, prep, arq, ln, A):
         if any(contem(texto_bloco(b, base, prep)) for b in ids_linha):
             return
         if prep is not None and any(contem(base[b]["texto"]) for b in ids_linha if b in base):
-            A.aviso(arq, ln, f'citação "{cit[:60]}" bate com a fala original, mas esse bloco não foi enviado à IA')
+            A.aviso(arq, ln, f'citação "{cit[:60]}" bate com a fala original, mas essa fala não foi enviada à IA')
             return
     fonte = prep if prep is not None else base
     achou = [b for b, v in fonte.items() if contem(v["texto"])]
@@ -463,9 +464,9 @@ def validar_json(caminho, base, prep, larg, A):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base", required=True, help="blocos.json (ou transcricao-base.md) gerado por preparar_blocos.py")
+    ap.add_argument("--base", required=True, help="falas.json (ou transcricao-base.md) gerado por preparar_transcricao.py")
     ap.add_argument("--preparada", help="transcrição enviada à IA (saida/transcricao.md)")
-    ap.add_argument("--relatorio-preparacao", help="registro dos blocos removidos (saida/limpeza.md)")
+    ap.add_argument("--relatorio-preparacao", help="registro das falas removidas (saida/limpeza.md)")
     ap.add_argument("--saida-relatorio", help="grava o resultado em Markdown neste arquivo")
     ap.add_argument("--sem-perda", action="append", default=[], metavar="ORIGEM=>DESTINO",
                     help="confere que todo [T-XXX] citado nos arquivos de ORIGEM (aceita curinga) também é citado "
@@ -485,7 +486,7 @@ def main():
         p = Path(a.preparada)
         prep, ordem_prep = ler_blocos(p)
         if not prep:
-            A.erro(p.name, None, "nenhum bloco no formato [T-XXX] [HH:MM:SS] Nome: fala")
+            A.erro(p.name, None, "nenhuma fala no formato [T-XXX] [HH:MM:SS] Nome: fala")
         rel = Path(a.relatorio_preparacao).read_text(encoding="utf-8") if a.relatorio_preparacao else None
         validar_preparada(base, ordem_base, prep, ordem_prep, rel, p.name, A)
         verificados.append(p.name)

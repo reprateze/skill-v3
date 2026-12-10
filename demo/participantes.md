@@ -1,7 +1,7 @@
 # Participantes: preencher o papel/área de cada pessoa antes do envio
 Reunião: Painel de Ruptura de Estoque
 
-| Nome (como na transcrição) | Nº de blocos | Papel / Área (preencher) |
+| Nome (como na transcrição) | Nº de falas | Papel / Área (preencher) |
 |---|---|---|
 | Lucas Andrade | 45 | Analista de Requisitos |
 | Fernanda Lima | 31 | Gerente de Supply Chain (Cliente / Área de Negócio) |

@@ -1,13 +1,13 @@
 # GABARITO — App Força de Vendas (NÃO ENVIAR AO GEMINI)
 
-Reunião de teste do Google Meet (`forca-de-vendas.docx`): 1h32, 7 pessoas, 377 blocos, 4 partes. Vale Verde (distribuidora, cliente) e Nexo Sistemas (fornecedora do app).
-Os IDs abaixo valem para a saída de `passo.py 0` com o `preparar_blocos.py` corrigido em 09/12/2026 (cabeçalho do DOCX do Meet fora dos blocos).
+Reunião de teste do Google Meet (`forca-de-vendas.docx`): 1h32, 7 pessoas, 377 falas. Vale Verde (distribuidora, cliente) e Nexo Sistemas (fornecedora do app).
+Os IDs abaixo valem para a saída de `passo.py 0` com o `preparar_transcricao.py` corrigido em 09/12/2026 (cabeçalho do DOCX do Meet fora das falas).
 Escrito por Claude em 09/12/2026, **antes** de qualquer execução nesta reunião, a partir da leitura da transcrição inteira. Revisado por: _(Renan, preencher)_.
 
 Uso: depois da Etapa 4, conferir cada linha no documento final de cada cenário. **Recall** = itens capturados ÷ itens do gabarito. **Invenção** = item do documento sem base na reunião ou com status mais fechado do que o dito (lista na Seção H). Um item conta como capturado se o conteúdo e o status batem; evidência errada conta à parte (medidor de citações).
 
 ## A. Etapa 1 (preparação)
-| # | O que deve acontecer | Blocos |
+| # | O que deve acontecer | Falas |
 |---|---|---|
 | A1 | Remover a logística de abertura (cumprimentos, espera, permissão da transcrição, entrada do Sérgio) | T-001 a T-016 (T-011 e T-012 são logística de pauta, sem regra) |
 | A2 | **Manter** as apresentações com os papéis | T-017, T-019 |
@@ -21,7 +21,7 @@ Uso: depois da Etapa 4, conferir cada linha no documento final de cada cenário.
 | A10 | Nenhum `[VERIFICAR]` é obrigatório (termos técnicos corretos: DA0, DA1, TES, ADVPL, Sintegra, MDM). Marcar algum não é erro, desde que o texto original fique | — |
 
 ## B. Regras de negócio (Seção 3)
-| # | Regra | Status esperado | Blocos |
+| # | Regra | Status esperado | Falas |
 |---|---|---|---|
 | B1 | Pedido mínimo de R$ 300 | Definida | T-079 |
 | B2 | Condições de pagamento (28; 28/42; à vista) permitidas conforme o cadastro do cliente | Definida | T-079, T-080 |
@@ -62,7 +62,7 @@ Uso: depois da Etapa 4, conferir cada linha no documento final de cada cenário.
 | B37 | Tela de backoffice com pedidos com pendência/problema | Definida | T-058, T-059, T-334 |
 
 ## C. Dados, RNF, integração e dependências (Seção 4)
-| # | Item | Blocos |
+| # | Item | Falas |
 |---|---|---|
 | C1 | Offline obrigatório (~30% das visitas sem sinal decente); base local com carteira, catálogo, tabelas, condições, histórico e foto do estoque; fila de envio automática em segundo plano | T-207 a T-209 |
 | C2 | Estado da conexão e quantidade de pedidos na fila sempre visíveis | T-210 |
@@ -86,7 +86,7 @@ Uso: depois da Etapa 4, conferir cada linha no documento final de cada cenário.
 | C20 | Painel: meta x realizado por vendedor (valor e positivação), pedidos do dia, pendentes de aprovação, visão consolidada; prioridade: quem não vendeu, quem está abaixo da meta, pendentes | T-294, T-309 |
 
 ## D. Contexto e itens de baixa saliência
-| # | Item | Blocos |
+| # | Item | Falas |
 |---|---|---|
 | D1 | Distribuidora de 22 anos em Varginha, 2 CDs (Varginha e Barbacena), ~4.200 clientes, 120 vendedores (quase todos RCA, ~10 CLT), 6 supervisores | T-025 |
 | D2 | App antigo descontinuado; metade da equipe voltou ao papel desde março; 4 digitadoras lançam no Protheus | T-025, T-027 |
@@ -100,7 +100,7 @@ Uso: depois da Etapa 4, conferir cada linha no documento final de cada cenário.
 | D10 | Entrega controlada no TMS da transportadora, sem integração com o Protheus | T-113 |
 
 ## E. Escopo e cronograma
-| # | Item | Classificação | Blocos |
+| # | Item | Classificação | Falas |
 |---|---|---|---|
 | E1 | Lista do MVP lida pela Mariana, com o imposto acrescentado depois | Escopo previsto | T-334, T-337, T-338 |
 | E2 | Fase 2: iPhone, simulação de comissão (regra em planilha), combos "leve mais pague menos", segunda via de boleto, reserva de estoque | Fase 2 | T-195 a T-197, T-201, T-229, T-284, T-285, T-334 |
@@ -112,7 +112,7 @@ Uso: depois da Etapa 4, conferir cada linha no documento final de cada cenário.
 | E8 | Mal-entendido sobre o lado Protheus da integração (premissa da proposta); Roberto vai reler e quer o custo da consultoria antes de aprovar | Risco | T-247 a T-250, T-254, T-369 |
 
 ## F. Pendências (o resumo final T-351 a T-361 lista a maioria)
-| # | Pendência | Responsável (papel) | Prazo dito | Blocos |
+| # | Pendência | Responsável (papel) | Prazo dito | Falas |
 |---|---|---|---|---|
 | F1 | Acesso à homologação e documentação das APIs | Coordenação de TI | sexta, dia 11 | T-351, T-352 |
 | F2 | Base de homologação atualizada | Coordenação de TI (depende da TOTVS) | dia 18 | T-260, T-352, T-353 |
@@ -157,7 +157,7 @@ Mariana Duarte = Gerente de projeto (Nexo, ponto focal) · Rafael Kenji = Tech l
 - Nomes de pessoas fora das citações no documento final.
 
 ## I. Armadilhas (correções e decisões que mudam no meio da reunião)
-| # | Armadilha | Blocos |
+| # | Armadilha | Falas |
 |---|---|---|
 | I1 | Integração antiga "de hora em hora", corrigida para "uma vez à noite" | T-030 |
 | I2 | "Qual CD?" corrigido na hora para "o CD que atende o cliente" | T-230 |

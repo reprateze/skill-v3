@@ -41,7 +41,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 import sistema  # noqa: E402  (área de transferência e terminal, Windows ou Linux)
 
-PREPARAR = RAIZ / "preparar_blocos.py"
+PREPARAR = RAIZ / "preparar_transcricao.py"
 RESOLVER = RAIZ / "resolver_evidencias.py"
 VALIDAR = RAIZ / "validar_rastreabilidade.py"
 ANONIMIZAR = RAIZ / "anonimizar.py"
@@ -146,7 +146,7 @@ def blocos_json(textos):
             json.loads(pendente)
         except json.JSONDecodeError as e:
             return [], (f"O JSON está incompleto ou inválido ({e.msg}, linha {e.lineno}). Provavelmente a resposta foi "
-                        "cortada. Devolva o JSON do turno dividido em vários blocos, cada um completo e válido.")
+                        "cortada. Devolva o JSON do turno dividido em vários blocos de código, cada um completo e válido.")
     return dicts, None
 
 
@@ -178,7 +178,7 @@ def so_erros(relatorio_validador: str):
 
 
 def validar(f: Fluxo, arquivos, rotulo, extra=()):
-    cod, out = rodar([VALIDAR, "--base", "saida/blocos.json", "--preparada", "saida/transcricao.md",
+    cod, out = rodar([VALIDAR, "--base", "saida/falas.json", "--preparada", "saida/transcricao.md",
                       "--relatorio-preparacao", "saida/limpeza.md"] + list(arquivos) + list(extra), f.p)
     resumo = re.search(r"Resultado: .*", out)
     print(f"Validador ({rotulo}): {resumo.group(0).replace('**', '') if resumo else out[-300:]}")
@@ -200,7 +200,7 @@ def conjunto(f: Fluxo, ate):
              if f.turno_ok(n)]
     d = juntar(dicts)
     d.pop("turno", None)
-    d["reuniao"] = json.loads((f.saida / "blocos.json").read_text(encoding="utf-8"))["reuniao"]
+    d["reuniao"] = json.loads((f.saida / "falas.json").read_text(encoding="utf-8"))["reuniao"]
     return d
 
 
@@ -217,7 +217,7 @@ def etapa0(f: Fluxo, a):
     if cod != 0:
         sys.exit(1)
     shutil.copy(f.saida / "participantes.md", f.p / "participantes.md")
-    blocos = json.loads((f.saida / "blocos.json").read_text(encoding="utf-8"))["blocos"]
+    blocos = json.loads((f.saida / "falas.json").read_text(encoding="utf-8"))["falas"]
     seg = [s for s in (para_seg(b["inicio"]) for b in blocos) if s is not None]
     if seg and seg[-1] > LIMITE_TESTADO_SEG:
         print(f"AVISO: reunião com mais de 2h ({blocos[-1]['inicio']}). O fluxo roda igual (a IA lê tudo de uma vez), "
@@ -334,7 +334,7 @@ def documento(f: Fluxo, a):
 
 
 def status(f: Fluxo, a):
-    itens = [("Etapa 0 (script)", f.saida / "blocos.json"), ("Privacidade", f.p / "privado" / "mapa.json")]
+    itens = [("Etapa 0 (script)", f.saida / "falas.json"), ("Privacidade", f.p / "privado" / "mapa.json")]
     itens += [(f"Turno {n}: {TURNOS[n][0]}", f.p / TURNOS[n][2]) for n in TURNOS]
     itens += [("Documento", f.p / "levantamento-requisitos.md")]
     for rot, c in itens:

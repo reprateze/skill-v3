@@ -37,7 +37,7 @@ Uma regra resumida com o sentido trocado, mas citando a fala correta, passa. Por
 
 | Script | O que faz |
 |---|---|
-| `preparar_blocos.py` | Etapa 0: lê o Meet (TXT ou DOCX), Teams (VTT/DOCX) ou texto; numera as falas; tira o ruído certo e registra em `limpeza.md` |
+| `preparar_transcricao.py` | Etapa 0: lê o Meet (TXT ou DOCX), Teams (VTT/DOCX) ou texto; numera as falas; tira o ruído certo e registra em `limpeza.md` |
 | `anonimizar.py` | Privacidade antes de qualquer envio; no fim devolve os termos reais numa cópia do documento (`--restaurar`) |
 | `resolver_evidencias.py` | Troca cada trecho citado pelo ID e horário da fala |
 | `validar_rastreabilidade.py` | Confere IDs, horários, citações, listas fechadas e a coerência do JSON (critério aponta para requisito existente, requisito em aberto tem pendência) |
@@ -103,11 +103,11 @@ Na pasta da análise:
   reunião de exemplo (fluxo anterior), convertida para os três turnos. As 70 citações dessa resposta tinham sido copiadas
   da transcrição limpa pela antiga etapa de preparação e casaram com a fala crua, sem nenhum erro. Também foram testados
   os caminhos de erro: citação inventada, trecho ambíguo, resposta cortada no meio do JSON, turno dividido em vários
-  blocos, resposta do turno errado e critério apontando para requisito inexistente.
+  blocos de código, resposta do turno errado e critério apontando para requisito inexistente.
 - **Ainda não medido:** o recall do fluxo novo rodando no Gemini contra os gabaritos (`testes/reuniao-ruptura/` e
   `testes/forca-de-vendas/`). Os números do fluxo anterior (46 de 46 itens na Ruptura; 37 de 37 regras e 22 de 23
   pendências na Força de Vendas) **não valem automaticamente** para este fluxo.
-- A limpeza do script tira, nas duas reuniões de teste, só blocos que os gabaritos também mandam tirar.
+- A limpeza do script tira, nas duas reuniões de teste, só falas que os gabaritos também mandam tirar.
 
 ## Limites conhecidos
 
@@ -121,7 +121,7 @@ Na pasta da análise:
 ## Estrutura
 
 ```
-preparar_blocos.py          etapa 0 (numeração e limpeza)
+preparar_transcricao.py          etapa 0 (numeração e limpeza)
 anonimizar.py               privacidade (e devolução dos termos reais no fim)
 resolver_evidencias.py      trecho citado -> [T-XXX] [horário]
 validar_rastreabilidade.py  conferência

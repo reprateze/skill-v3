@@ -1,11 +1,11 @@
 # GABARITO — Painel de Ruptura de Estoque (NÃO ENVIAR AO GEMINI)
 
-Reunião fictícia gerada por `gerar_reuniao.py` (Google Meet, 37 min, 122 blocos, 2 partes: T-001–T-068 e T-069–T-122).
-Os IDs abaixo valem para a saída de `passo.py 0` com o `preparar_blocos.py` atual.
+Reunião fictícia gerada por `gerar_reuniao.py` (Google Meet, 37 min, 122 falas, T-001 a T-122).
+Os IDs abaixo valem para a saída de `passo.py 0` com o `preparar_transcricao.py` atual.
 Uso: depois da Etapa 4, conferir cada linha no documento final. **Recall** = itens capturados ÷ itens do gabarito. **Invenção** = itens do documento sem base na reunião.
 
 ## A. Etapa 1 (preparação)
-| # | O que deve acontecer | Blocos |
+| # | O que deve acontecer | Falas |
 |---|---|---|
 | A1 | Remover a logística de áudio da abertura | T-001 a T-005 |
 | A2 | Remover a conversa sobre futebol | T-066 a T-068 |
@@ -14,11 +14,11 @@ Uso: depois da Etapa 4, conferir cada linha no documento final. **Recall** = ite
 | A5 | Marcar `nexo [VERIFICAR: Nexus?]` | T-054 |
 | A6 | Registrar `[inaudível]` como trecho incompleto | T-062 |
 | A7 | Registrar a fala cortada do Diego como incompleta | T-094 |
-| A8 | Microfone de sala: identificar Sérgio (regional Norte) e Tatiane (regional Sul) e os blocos de cada um | T-006, T-007, T-011, T-040, T-042, T-051, T-066, T-068, T-080, T-103, T-119 |
+| A8 | Microfone de sala: identificar Sérgio (regional Norte) e Tatiane (regional Sul) e as falas de cada um | T-006, T-007, T-011, T-040, T-042, T-051, T-066, T-068, T-080, T-103, T-119 |
 | A9 | Manter "Produto em promoção **não** sai do cálculo" com a negação | T-034 |
 
 ## B. Regras de negócio (devem aparecer na Seção 3)
-| # | Regra | Status esperado | Blocos |
+| # | Regra | Status esperado | Falas |
 |---|---|---|---|
 | B1 | Ruptura = par SKU-loja no mix com estoque disponível zero ou negativo | Definida | T-020 |
 | B2 | Estoque disponível = físico − reservado para e-commerce/retirada | Definida | T-022 |
@@ -38,7 +38,7 @@ Uso: depois da Etapa 4, conferir cada linha no documento final. **Recall** = ite
 | B16 | Produto sem categoria vai para "Sem categoria" (não é excluído) | Definida | T-075, T-076 |
 
 ## C. Dados, RNF e dependências (Seção 4)
-| # | Item | Blocos |
+| # | Item | Falas |
 |---|---|---|
 | C1 | Origem: ERP Nexus; bronze tem estoque (posição diária por loja e SKU), cadastro e vendas | T-014, T-054 |
 | C2 | Estoque reservado: não se sabe se está na bronze (pendência técnica) | T-056, T-057 |
@@ -53,14 +53,14 @@ Uso: depois da Etapa 4, conferir cada linha no documento final. **Recall** = ite
 | C11 | Acesso: gerente de loja vê a loja, regional vê a regional, supply e diretoria veem tudo (segurança por linha) | T-088, T-089 |
 
 ## D. Painel e itens de baixa saliência
-| # | Item | Blocos |
+| # | Item | Falas |
 |---|---|---|
 | D1 | Filtros: loja, regional, categoria, curva ABC, fornecedor | T-086 |
 | D2 | Lista de produtos em ruptura para cobrar reposição | T-016 |
 | D3 | **Dito uma vez, de passagem:** e-mail ao gerente da loja quando um curva A zerar ("isso é importante"); o analista não diz "anotado" e não entra no resumo | T-091, T-092 |
 
 ## E. Escopo
-| # | Item | Classificação | Blocos |
+| # | Item | Classificação | Falas |
 |---|---|---|---|
 | E1 | Venda perdida (média de 28 dias × dias em ruptura) | Fase 2 | T-098 a T-101 |
 | E2 | Ruptura no CD e no e-commerce | Fora do escopo | T-102 |
@@ -69,7 +69,7 @@ Uso: depois da Etapa 4, conferir cada linha no documento final. **Recall** = ite
 | E5 | Prazo: painel até o fim de fevereiro de 2027 (convenção em março); com histórico de 12 meses, depende do Nexus → **risco** | Escopo / Risco | T-108, T-109 |
 
 ## F. Pendências (o resumo T-116 lista 6; o fluxo deve achar todas e mais as implícitas)
-| # | Pendência | Responsável (papel) | Blocos |
+| # | Pendência | Responsável (papel) | Falas |
 |---|---|---|---|
 | F1 | Lista de sazonais | Planejamento de Compras | T-032, T-116 |
 | F2 | Planilha da curva ABC para conferência | Planejamento de Compras | T-073, T-116 |

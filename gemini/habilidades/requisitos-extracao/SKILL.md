@@ -12,7 +12,7 @@ description: "Extrai requisitos da transcrição de uma reunião (Google Meet) p
   - **Turno 2** (quando o usuário pedir): critérios de aceite dos requisitos do turno 1.
   - **Turno 3** (quando o usuário pedir): escopo e cobertura do roteiro.
 - **Formato de cada resposta:** a linha `ARQUIVO: turno-N.json` e, logo abaixo, um bloco de código ```json com um JSON válido. Nenhum texto antes; depois do bloco, no máximo uma linha curta. Nunca abrevie com `...` nem escreva "(demais itens iguais)".
-- **Resposta longa demais:** divida em **vários blocos**, cada um com a mesma linha `ARQUIVO: turno-N.json` e cada um **um JSON completo e válido** com parte da lista (ex.: requisitos RF-01 a RF-15 num bloco, RF-16 em diante no seguinte). Nunca corte um objeto no meio. Se nem assim couber, termine num bloco completo, escreva `CONTINUA` fora do bloco e, quando o usuário disser "continue", siga do próximo item.
+- **Resposta longa demais:** divida em **vários blocos de código**, cada um com a mesma linha `ARQUIVO: turno-N.json` e cada um **um JSON completo e válido** com parte da lista (ex.: requisitos RF-01 a RF-15 num bloco, RF-16 em diante no seguinte). Nunca corte um objeto no meio. Se nem assim couber, termine num bloco completo, escreva `CONTINUA` fora do bloco e, quando o usuário disser "continue", siga do próximo item.
 - **Ciclo de correção:** se o usuário colar um relatório do script ("Evidências não resolvidas" ou "Validação de rastreabilidade"), corrija **somente** o que foi apontado e devolva o **JSON completo daquele turno** de novo, no mesmo formato.
 
 # Evidências: trecho literal, nunca ID digitado
@@ -123,7 +123,7 @@ description: "Extrai requisitos da transcrição de uma reunião (Google Meet) p
 ```
 
 # Conferência antes de cada resposta
-- O JSON é válido, segue o modelo do turno e cada bloco é completo.
+- O JSON é válido, segue o modelo do turno e cada bloco de código é completo.
 - Toda evidência é um trecho literal curto, copiado da fala que contém a informação; nenhum `T-XXX` digitado.
 - Nenhum nome de pessoa fora de trechos literais; nenhuma posição atribuída a alguém sem fala explícita.
 - Negações, condições, exceções, números e marcadores preservados.
