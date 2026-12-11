@@ -213,7 +213,7 @@ def main():
     faixa = f" (intervalo {de} a {ate})" if de or ate else ""
     if R.problemas:
         rel = [f"# Evidências não resolvidas{faixa}", "", f"{R.resolvidos} resolvidas, {len(R.problemas)} com problema. "
-               "Troque cada trecho abaixo por um trecho copiado literalmente da fala na transcricao.md.", ""]
+               "Troque cada trecho abaixo por um trecho copiado literalmente de uma fala do arquivo anexado.", ""]
         rel += [f"- {p}" for p in R.problemas]
         texto = "\n".join(rel) + "\n"
         if a.saida_relatorio:

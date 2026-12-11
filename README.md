@@ -135,5 +135,6 @@ testes/                     reuniões de teste com gabarito
 ```
 
 Transcrições e execuções (`execucao*/`, `execucoes/`, incluindo as pastas `privado/`) ficam fora do repositório, pelo
-`.gitignore`. A versão anterior do fluxo (seis habilidades em etapas separadas) continua no repositório
-[skill-v2](https://github.com/reprateze/skill-v2). A diferença entre as duas está em [COMPARACAO.md](COMPARACAO.md).
+`.gitignore`. A versão de etapas separadas está no repositório [skill-v2](https://github.com/reprateze/skill-v2): no ramo
+`etapas-separadas`, com os mesmos scripts e as mesmas regras de extração desta (três habilidades, uma conversa por
+etapa); no `main`, a versão antiga, com seis habilidades. A diferença está em [COMPARACAO.md](COMPARACAO.md).

@@ -63,6 +63,7 @@ ENUMS = {
                              "Já encaminhado/esclarecido"},
     "cobertura": {"Respondida", "Parcial", "Não abordada"},
     "fase": {"Levantamento", "Entrega", "A definir"},
+    "tipo_apontamento": {"Omissão", "Status", "Valor", "Interpretação", "Evidência"},
     "categoria_rnf": {"Origem e camadas", "Campos e chaves", "Qualidade e retenção", "Governança e homologação",
                       "Disponibilidade", "Desempenho", "Volumetria", "Auditoria", "Integração",
                       "Segurança", "Contingência", "Usabilidade", "Infraestrutura"},
@@ -425,6 +426,16 @@ def validar_json(caminho, base, prep, larg, A):
         enum(c.get("cobertura"), "cobertura", onde)
         if c.get("cobertura") != "Não abordada":
             ev(c, onde)
+
+    # revisão independente (opcional): só aponta, não muda os itens
+    for k, ap in enumerate(d.get("apontamentos_revisao", []), 1):
+        onde = f"apontamento #{k} ({ap.get('item') or 'sem item'})"
+        enum(ap.get("tipo"), "tipo_apontamento", onde)
+        if ap.get("item") and ap["item"] not in ids_req:
+            A.erro(arq, None, f"{onde}: item '{ap['item']}' não existe (use o ID de um requisito ou null)")
+        if not str(ap.get("descricao", "")).strip():
+            A.erro(arq, None, f"{onde}: campo 'descricao' vazio")
+        ev(ap, onde)
 
     # coerência entre as partes do JSON (cada turno chega separado; aqui é o conjunto)
     obj = d.get("objetivo")

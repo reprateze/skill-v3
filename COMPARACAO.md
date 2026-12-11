@@ -16,6 +16,22 @@ levantamento de requisitos, com cada item ligado à fala que o sustenta. A difer
 O que não mudou: a anonimização antes de qualquer envio, a regra de citar trecho literal (nunca o número da fala) e a
 revisão final do analista pelo Anexo A.
 
+## A v2 melhorada (ramo `etapas-separadas` do skill-v2)
+
+Para comparar de forma justa, a versão de etapas separadas foi refeita com **os mesmos scripts** desta (os arquivos são
+idênticos) e **as mesmas regras de extração**. Muda só a divisão do trabalho da IA:
+
+| | v3 (este repositório) | v2 melhorada |
+|---|---|---|
+| Habilidades | 1 | 3: extração, consolidação, revisão (opcional) |
+| Conversas | 1, com 3 pedidos | 2, ou 3 com a revisão |
+| Quem lê a reunião inteira | a única conversa | a extração; a consolidação lê só um recorte (falas citadas + falas importantes não citadas); a revisão lê de novo |
+| Segundo olhar | só os scripts e o analista | a consolidação aponta "possível requisito não extraído"; a revisão independente aponta omissões, status, valores e interpretações (Anexo E) |
+
+A pergunta que essa comparação responde: separar em etapas, com um segundo olhar da IA, pega erros que a conversa única
+deixa passar? A medição planejada roda as três formas (v3, v2 sem revisão, v2 com revisão) 2 ou 3 vezes cada, nas duas
+reuniões de teste, contando itens do gabarito, invenções, erros de interpretação, conversas, correções e tempo.
+
 ## Resultados medidos
 
 Reunião de teste "Painel de Ruptura de Estoque" (fictícia, 37 minutos, gabarito com 46 itens em `testes/reuniao-ruptura/`),

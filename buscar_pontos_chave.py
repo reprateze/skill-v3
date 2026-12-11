@@ -7,7 +7,12 @@ prazo/data, negação forte ou decisão que NENHUM item do requisitos.json usou 
 em revisao.md, das mais fortes (mais sinais, negação e número primeiro) para as mais fracas. O analista passa
 os olhos nela antes de aprovar o documento. Não volta para a IA: é revisão humana, sem conversa extra.
 
+Com --recorte, monta também o recorte-chave (usado no fluxo de etapas separadas): só as falas que a extração
+citou e as falas importantes que ela não citou, no mesmo formato da transcrição. A etapa de consolidação recebe
+o recorte no lugar da reunião inteira.
+
 Uso:  python buscar_pontos_chave.py --transcricao saida/transcricao.md --json requisitos.json [--saida revisao.md]
+      python buscar_pontos_chave.py --transcricao saida/transcricao.md --json etapa-1.json --recorte recorte-chave.md
 Sem dependências externas.
 """
 
@@ -58,13 +63,41 @@ def nao_citadas(transcricao: Path, dados: dict):
     return pontos
 
 
+def recorte(transcricao: Path, dados: dict, saida: Path):
+    """Falas citadas pela extração + falas com sinal que ela não citou, na ordem da reunião."""
+    texto = transcricao.read_text(encoding="utf-8")
+    citados = set(RE_ID.findall(json.dumps(dados, ensure_ascii=False)))
+    sinal = {p[1]: p[5] for p in nao_citadas(transcricao, dados)}
+    linhas, n_cit, n_sinal = [], 0, 0
+    for m in RE_BLOCO.finditer(texto):
+        bid = m.group(1)
+        if bid in citados:
+            linhas.append(m.group(0))
+            n_cit += 1
+        elif bid in sinal:
+            linhas.append(m.group(0) + f"  <!-- não citada: {', '.join(sinal[bid])} -->")
+            n_sinal += 1
+    reuniao = dados.get("reuniao") or dados.get("demanda") or ""
+    cab = ["# Recorte-chave da reunião" + (f": {reuniao}" if reuniao else ""), "",
+           f"Falas: {n_cit + n_sinal} ({n_cit} citadas pela extração e {n_sinal} com número, prazo, negação ou decisão "
+           "que a extração não citou, marcadas com 'não citada').",
+           "Não é a reunião inteira: as outras falas foram lidas na etapa de extração.", ""]
+    saida.write_text("\n".join(cab) + "\n" + "\n\n".join(linhas) + "\n", encoding="utf-8")
+    return n_cit, n_sinal
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--transcricao", default="saida/transcricao.md")
     ap.add_argument("--json", default="requisitos.json")
     ap.add_argument("--saida", default="revisao.md")
+    ap.add_argument("--recorte", help="grava o recorte-chave neste arquivo (e não a revisão)")
     a = ap.parse_args()
     dados = json.loads(Path(a.json).read_text(encoding="utf-8"))
+    if a.recorte:
+        n_cit, n_sinal = recorte(Path(a.transcricao), dados, Path(a.recorte))
+        print(f"OK: recorte-chave com {n_cit} fala(s) citada(s) e {n_sinal} não citada(s) com sinal. Gravado em {a.recorte}")
+        return
     pontos = nao_citadas(Path(a.transcricao), dados)
     termos = [p for p in dados.get("pendencias", []) if p.get("tipo") == "Termo a verificar"]
     o = ["# Revisão do analista", "",

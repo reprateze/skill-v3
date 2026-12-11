@@ -16,6 +16,7 @@ pelo resolvedor e pelo validador, então o documento não pode inventar regra, v
   Anexo B  Cobertura do roteiro
   Anexo C  Notas de rastreabilidade (resumo da conferência e falas-chave sem citação)
   Anexo D  Falas citadas: o texto de cada [T-XXX] usado no documento
+  Anexo E  Revisão independente (só quando a etapa opcional de revisão rodou): apontamentos para o analista
 
 Uso:  python gerar_documento.py requisitos.json [--saida levantamento-requisitos.md]
                                  [--validacao validacao.md] [--revisao revisao.md] [--transcricao saida/transcricao.md]
@@ -91,9 +92,10 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
           f"**Demanda / Título:** {d.get('demanda') or d.get('reuniao') or '—'}  ",
           f"**Reunião:** {d.get('reuniao') or '—'}  ",
           f"**Gerado em:** {date.today().strftime('%d/%m/%Y')}  ",
-          "**Como foi gerado:** a IA leu a transcrição uma vez e devolveu os itens com trechos literais das falas; "
+          "**Como foi gerado:** a IA extraiu os itens da transcrição com trechos literais das falas; "
           "scripts conferiram cada trecho e montaram este documento. Toda referência `[T-XXX]` aponta para uma fala "
-          "real da reunião. Revise começando pelo Anexo A.", ""]
+          "real da reunião. Revise começando pelo Anexo A"
+          + (" e pelo Anexo E (revisão independente)." if d.get("apontamentos_revisao") is not None else "."), ""]
 
     # 1. Contexto e objetivo
     o += ["## 1. Contexto e Objetivo", "", "**Contexto:**", ""]
@@ -221,17 +223,29 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
             o.append(f"- {m.group(1)} fala(s) com número, prazo, negação ou decisão não foram citadas por nenhum item: "
                      "confira a lista em `revisao.md`.")
 
+    # Anexo E (só quando a revisão independente rodou): apontamentos, sem mudar os itens
+    aps = d.get("apontamentos_revisao")
+    anexo_e = []
+    if aps is not None:
+        anexo_e = ["", "## Anexo E — Revisão independente", "",
+                   "Uma segunda leitura da reunião, feita pela IA numa conversa separada, comparou este documento com a "
+                   "transcrição. Ela não alterou nenhum item: cada apontamento abaixo é para o analista decidir.", ""]
+        anexo_e += tabela(["Tipo", "Item", "Apontamento", "Sugestão", "Evidências"],
+                          [[x.get("tipo"), x.get("item") or "—", x.get("descricao"), x.get("sugestao") or "—", evid(x)]
+                           for x in aps], "A revisão não encontrou problemas.")
+
     # Anexo D: o texto de cada fala citada, para conferir sem abrir a transcrição
     ditas = falas(transcricao)
     if ditas:
         citados = sorted({e["id"] for k in ("contexto", "requisitos", "criterios_aceite", "pendencias", "escopo",
-                                            "cobertura_roteiro") for x in d.get(k, [])
+                                            "cobertura_roteiro", "apontamentos_revisao") for x in d.get(k) or []
                           for e in (x.get("evidencias") or []) if isinstance(e, dict) and e.get("id") in ditas},
                          key=lambda b: int(b.split("-")[1]))
         o += ["", "## Anexo D — Falas citadas", "",
               f"{len(citados)} fala(s) da reunião sustentam este documento. Texto como foi transcrito (anonimizado).", ""]
         o += tabela(["Fala", "Horário", "Quem (papel)", "Texto"],
                     [[b, ditas[b][0], ditas[b][1], ditas[b][2]] for b in citados], "Nenhuma fala citada.")
+    o += anexo_e
     return "\n".join(o).rstrip() + "\n"
 
 
