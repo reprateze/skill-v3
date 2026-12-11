@@ -11,7 +11,7 @@ Depois de cada turno, este script:
   2. separa os blocos JSON (aceita a resposta dividida em vários blocos ou com CONTINUA) e junta;
   3. roda o resolvedor (troca {"trecho": ...} por ID e horário da fala) e o validador no conjunto até aqui;
   4. se der erro: grava correcao.txt (e copia) com a mensagem para colar NA MESMA conversa;
-  5. depois do turno 3: grava requisitos.json, revisao.md, validacao.md e o documento (Markdown e Word).
+  5. depois do turno 3: grava requisitos.json, falas-sem-citacao.md, validacao.md e o documento (Markdown e Word).
 
 Comandos (a resposta pode ser arquivo ou "-" para ler da entrada padrão):
   python gemini/passo.py 0 TRANSCRICAO [--nome "Nome da reunião"]   Etapa 0 (script): numera e limpa
@@ -56,6 +56,9 @@ TURNOS = {
     2: ("critérios de aceite", ["criterios_aceite"], "turno-2.json"),
     3: ("escopo e cobertura do roteiro", ["escopo", "cobertura_roteiro"], "turno-3.json"),
 }
+SAIDAS_FINAIS = ("requisitos.json", "validacao.md", "falas-sem-citacao.md", "levantamento-requisitos.md",
+                 "levantamento-requisitos.docx", "levantamento-requisitos-nomes-reais.md",
+                 "levantamento-requisitos-nomes-reais.docx")
 RE_FENCE = re.compile(r"^(`{3,})[^\n]*\n(.*?)^\1[ \t]*$", re.M | re.S)
 
 MSG_CORRECAO = (
@@ -105,7 +108,7 @@ def para_seg(h):
 
 
 def ler_respostas(caminhos, f: Fluxo, rotulo):
-    textos = [sys.stdin.read() if c == "-" else Path(c).read_text(encoding="utf-8") for c in caminhos]
+    textos = [sys.stdin.read() if c == "-" else Path(c).read_text(encoding="utf-8-sig") for c in caminhos]
     pasta = f.p / "respostas"
     pasta.mkdir(parents=True, exist_ok=True)
     marca = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -195,9 +198,11 @@ def mostrar_avisos(relatorio_validador: str):
             print(f"      - {av.split(' e nenhuma')[0]}")
 
 
-def conjunto(f: Fluxo, ate):
-    dicts = [json.loads((f.p / TURNOS[n][2]).read_text(encoding="utf-8")) for n in range(1, ate + 1)
-             if f.turno_ok(n)]
+def conjunto(f: Fluxo, ate, rascunho=None):
+    """Junta os turnos aprovados até 'ate'. rascunho: o turno 'ate' ainda em conferência (em rascunhos/)."""
+    def arq(n):
+        return rascunho if (rascunho and n == ate) else f.p / TURNOS[n][2]
+    dicts = [json.loads(arq(n).read_text(encoding="utf-8")) for n in range(1, ate + 1) if arq(n).exists()]
     d = juntar(dicts)
     d.pop("turno", None)
     d["reuniao"] = json.loads((f.saida / "falas.json").read_text(encoding="utf-8"))["reuniao"]
@@ -264,7 +269,9 @@ def turno(f: Fluxo, n, a):
     (f.p / "rascunhos").mkdir(exist_ok=True)
     rasc = f.p / "rascunhos" / arquivo
     rasc.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
-    cod, out = rodar([RESOLVER, rasc, "--base", "saida/transcricao.md", "--saida", arquivo,
+    resolvido = f.p / "rascunhos" / ("resolvido-" + arquivo)
+    resolvido.unlink(missing_ok=True)
+    cod, out = rodar([RESOLVER, rasc, "--base", "saida/transcricao.md", "--saida", resolvido.relative_to(f.p),
                       "--saida-relatorio", "correcao-resolvedor.md"], f.p)
     print(f"Resolvedor: {out.splitlines()[0] if out else ''}")
     if cod != 0:
@@ -272,14 +279,15 @@ def turno(f: Fluxo, n, a):
         return
     # confere o conjunto até aqui (critério aponta para requisito do turno 1, etc.)
     parcial = f.p / "rascunhos" / "conjunto.json"
-    parcial.write_text(json.dumps(conjunto(f, n), ensure_ascii=False, indent=2), encoding="utf-8")
+    parcial.write_text(json.dumps(conjunto(f, n, resolvido), ensure_ascii=False, indent=2), encoding="utf-8")
     cod, out = validar(f, [parcial.relative_to(f.p)], f"turnos 1 a {n}" if n > 1 else "turno 1")
     if cod != 0:
         correcao(f, n, so_erros(out))
         com_erro = f.p / "rascunhos" / "com-erro"
         com_erro.mkdir(exist_ok=True)
-        shutil.move(str(f.p / arquivo), str(com_erro / arquivo))  # reprovado não conta como turno pronto
+        shutil.move(str(resolvido), str(com_erro / arquivo))  # reprovado não substitui o que já estava aprovado
         return
+    shutil.move(str(resolvido), str(f.p / arquivo))
     print(f"Turno {n} ({nome}) OK.")
     if n == 1:
         mostrar_avisos(out)
@@ -290,7 +298,7 @@ def turno(f: Fluxo, n, a):
             substituidos.mkdir(exist_ok=True)
             shutil.move(str(velho), str(substituidos / velho.name))
             print(f"    (o turno {depois} anterior foi para rascunhos/substituidos: peça-o de novo ao Gemini)")
-    for velho in ("requisitos.json", "levantamento-requisitos.md", "levantamento-requisitos.docx"):
+    for velho in SAIDAS_FINAIS:
         if n < 3 and (f.p / velho).exists():
             (f.p / velho).unlink()
     if n < 3:
@@ -310,10 +318,10 @@ def documento(f: Fluxo, a):
         print(so_erros(out))
         sys.exit("O conjunto final tem erro (veja acima). Corrija o turno indicado e rode o turno de novo.")
     cod, out = rodar([PONTOS, "--transcricao", "saida/transcricao.md", "--json", "requisitos.json",
-                      "--saida", "revisao.md"], f.p)
+                      "--saida", "falas-sem-citacao.md"], f.p)
     print(f"Revisão: {out}")
     cod, out = rodar([DOCUMENTO, "requisitos.json", "--saida", "levantamento-requisitos.md",
-                      "--validacao", "validacao.md", "--revisao", "revisao.md",
+                      "--validacao", "validacao.md", "--revisao", "falas-sem-citacao.md",
                       "--transcricao", "saida/transcricao.md"], f.p)
     print(out)
     if cod != 0:
@@ -330,7 +338,7 @@ def documento(f: Fluxo, a):
             cod2, _ = rodar([EXPORTAR, "levantamento-requisitos-nomes-reais.md"], f.p)
             print("    Com os termos reais (não compartilhe fora da empresa): levantamento-requisitos-nomes-reais.md"
                   + (" e .docx" if cod2 == 0 else ""))
-    print("    Revise começando pelo Anexo A e pela revisao.md.")
+    print("    Revise começando pelo Anexo A e pelo falas-sem-citacao.md.")
 
 
 def status(f: Fluxo, a):

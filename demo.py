@@ -119,7 +119,7 @@ def instruir(p, abrir_pasta=True):
         print(f"   {p / 'levantamento-requisitos.md'}")
         if docx.exists():
             print(f"   {docx}")
-        print(f"   Revisão do analista: {p / 'revisao.md'}")
+        print(f"   Falas sem citação: {p / 'falas-sem-citacao.md'}")
         print(f"   Conferência: {p / 'validacao.md'}")
         reais = p / "levantamento-requisitos-nomes-reais.md"
         if reais.exists():
@@ -160,6 +160,8 @@ def nova(args, exemplo=False):
     transcricao = Path(args[0]).expanduser().resolve()
     if not transcricao.exists():
         raise Parar(f"Arquivo não encontrado: {transcricao}")
+    if "--nome" in args and args.index("--nome") + 1 >= len(args):
+        raise Parar("Faltou o nome depois de --nome, ex.: --nome \"Painel de Ruptura\"")
     nome = args[args.index("--nome") + 1] if "--nome" in args else transcricao.stem
     slug = re.sub(r"[^\w\-]+", "-", nome.lower()).strip("-")[:60] or "analise"
     p = EXECUCOES / slug
@@ -212,7 +214,7 @@ def rodar_passo(p, args):
         linha = re.sub(r"Resolvedor: OK: (\d+) evidências resolvidas.*", r"\1 citações ligadas a falas reais da reunião", linha)
         linha = re.sub(r"Validador \(([^)]*)\): (Resultado: )?", r"Conferência (\1): ", linha)
         linha = re.sub(r"Revisão: OK: (\d+) fala\(s\)-chave sem citação, (\d+) termo\(s\) a verificar.*",
-                       r"Revisão do analista: \1 fala(s) importante(s) sem citação e \2 termo(s) a verificar (revisao.md)",
+                       r"Falas importantes sem citação: \1; termos a verificar: \2 (falas-sem-citacao.md)",
                        linha)
         print("   " + linha.strip())
     return r.returncode, saida
@@ -232,7 +234,7 @@ def processar(p, arquivos):
     if faltando:
         raise Parar("Arquivo não encontrado: " + ", ".join(faltando)
                     + "\nDica: digite o começo do nome e aperte Tab para o terminal completar.")
-    textos = [a.read_text(encoding="utf-8") for a in arquivos] if arquivos else [colar()]
+    textos = [a.read_text(encoding="utf-8-sig") for a in arquivos] if arquivos else [colar()]
     texto = "\n\n".join(textos)
     if not texto.strip():
         raise Parar("A resposta está vazia. Copie (ou baixe) a resposta do Gemini e tente de novo.")
@@ -248,10 +250,14 @@ def processar(p, arquivos):
 
     # resposta em pedaços (o Gemini escreveu CONTINUA): guarda e espera o resto
     pedacos = p / "pedacos"
+    marca_etapa = pedacos / ".etapa"
+    if pedacos.exists() and (not marca_etapa.exists() or marca_etapa.read_text() != str(etapa)):
+        shutil.rmtree(pedacos)
     pedacos.mkdir(exist_ok=True)
+    marca_etapa.write_text(str(etapa))
     for t in textos:
-        (pedacos / f"{len(list(pedacos.iterdir())) + 1:02d}.txt").write_text(t, encoding="utf-8")
-    todos = sorted(str(x) for x in pedacos.iterdir())
+        (pedacos / f"{len(list(pedacos.glob('*.txt'))) + 1:02d}.txt").write_text(t, encoding="utf-8")
+    todos = sorted(str(x) for x in pedacos.glob("*.txt"))
     ultima_linha = (texto.strip().splitlines() or [""])[-1].strip().strip("*`")
     if ultima_linha == "CONTINUA":
         print(AMARELO(f"[..] Pedaço {len(todos)} guardado (o Gemini escreveu CONTINUA)."))
@@ -260,8 +266,10 @@ def processar(p, arquivos):
 
     nomes = ", ".join(a.name for a in arquivos) if arquivos else "resposta copiada"
     print(f"\n{NOMES[etapa]}: recebi {nomes}. Conferindo...")
-    cod, saida = rodar_passo(p, [str(etapa)] + todos)
-    shutil.rmtree(pedacos)
+    try:
+        cod, saida = rodar_passo(p, [str(etapa)] + todos)
+    finally:
+        shutil.rmtree(pedacos, ignore_errors=True)
 
     if "!!! Deu erro" in saida:
         problemas = [l for l in (p / "correcao.txt").read_text(encoding="utf-8").splitlines()
@@ -303,6 +311,15 @@ def foto(pasta):
         except FileNotFoundError:
             pass  # arquivo temporário do navegador que sumiu no meio
     return out
+
+
+def parece_resposta(arquivo):
+    """Resposta do Gemini tem bloco de código, a linha ARQUIVO: ou um JSON; outros downloads não contam."""
+    try:
+        texto = arquivo.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return False
+    return "```" in texto or "ARQUIVO:" in texto or texto.lstrip().startswith("{")
 
 
 def ao_vivo(p):
@@ -351,8 +368,15 @@ def ao_vivo(p):
         depois = foto(downloads)
         if any(depois.get(f) != agora[f] for f in novos):
             continue  # ainda gravando; olha de novo no próximo ciclo
+        respostas = [f for f in novos if parece_resposta(f)]
+        for f in novos:
+            if f not in respostas:
+                print(CINZA(f"   (ignorei {f.name}: não parece resposta do Gemini)"))
+        if not respostas:
+            visto = foto(downloads)
+            continue
         try:
-            processar(p, sorted(novos, key=lambda f: agora[f][0]))
+            processar(p, sorted(respostas, key=lambda f: agora[f][0]))
         except Parar as e:
             print(AMARELO(f"[!] {e}"))
         visto, vista = foto(downloads), etapa_atual(p)

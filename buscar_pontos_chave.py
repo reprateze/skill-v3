@@ -4,14 +4,14 @@ buscar_pontos_chave.py — rede de segurança para o analista: falas importantes
 
 A IA lê a reunião uma vez. Para não depender só dela, este script procura, sem IA, as falas com número,
 prazo/data, negação forte ou decisão que NENHUM item do requisitos.json usou como evidência, e grava a lista
-em revisao.md, das mais fortes (mais sinais, negação e número primeiro) para as mais fracas. O analista passa
+em falas-sem-citacao.md, das mais fortes (mais sinais, negação e número primeiro) para as mais fracas. O analista passa
 os olhos nela antes de aprovar o documento. Não volta para a IA: é revisão humana, sem conversa extra.
 
 Com --recorte, monta também o recorte-chave (usado no fluxo de etapas separadas): só as falas que a extração
 citou e as falas importantes que ela não citou, no mesmo formato da transcrição. A etapa de consolidação recebe
 o recorte no lugar da reunião inteira.
 
-Uso:  python buscar_pontos_chave.py --transcricao saida/transcricao.md --json requisitos.json [--saida revisao.md]
+Uso:  python buscar_pontos_chave.py --transcricao saida/transcricao.md --json requisitos.json [--saida falas-sem-citacao.md]
       python buscar_pontos_chave.py --transcricao saida/transcricao.md --json etapa-1.json --recorte recorte-chave.md
 Sem dependências externas.
 """
@@ -64,43 +64,52 @@ def nao_citadas(transcricao: Path, dados: dict):
 
 
 def recorte(transcricao: Path, dados: dict, saida: Path):
-    """Falas citadas pela extração + falas com sinal que ela não citou, na ordem da reunião."""
+    """Falas citadas pela extração + falas com sinal que ela não citou, na ordem da reunião.
+    (Testado com a fala anterior e a seguinte de cada uma como contexto: o recorte virou 97% da reunião de teste.)"""
     texto = transcricao.read_text(encoding="utf-8")
+    falas = list(RE_BLOCO.finditer(texto))
     citados = set(RE_ID.findall(json.dumps(dados, ensure_ascii=False)))
     sinal = {p[1]: p[5] for p in nao_citadas(transcricao, dados)}
-    linhas, n_cit, n_sinal = [], 0, 0
-    for m in RE_BLOCO.finditer(texto):
+    linhas, cont, chars = [], {"citada": 0, "não citada": 0}, 0
+    for i, m in enumerate(falas):
         bid = m.group(1)
         if bid in citados:
             linhas.append(m.group(0))
-            n_cit += 1
+            cont["citada"] += 1
         elif bid in sinal:
             linhas.append(m.group(0) + f"  <!-- não citada: {', '.join(sinal[bid])} -->")
-            n_sinal += 1
+            cont["não citada"] += 1
+        else:
+            continue
+        chars += len(m.group(0))
+    total_chars = sum(len(m.group(0)) for m in falas) or 1
+    n = sum(cont.values())
     reuniao = dados.get("reuniao") or dados.get("demanda") or ""
     cab = ["# Recorte-chave da reunião" + (f": {reuniao}" if reuniao else ""), "",
-           f"Falas: {n_cit + n_sinal} ({n_cit} citadas pela extração e {n_sinal} com número, prazo, negação ou decisão "
-           "que a extração não citou, marcadas com 'não citada').",
+           f"Falas: {n} de {len(falas)} ({100 * n // max(len(falas), 1)}% das falas, {100 * chars // total_chars}% do texto): "
+           f"{cont['citada']} citadas pela extração; {cont['não citada']} com número, prazo, negação ou decisão que a "
+           "extração não citou (marcadas 'não citada').",
            "Não é a reunião inteira: as outras falas foram lidas na etapa de extração.", ""]
     saida.write_text("\n".join(cab) + "\n" + "\n\n".join(linhas) + "\n", encoding="utf-8")
-    return n_cit, n_sinal
+    return cont, n, len(falas), 100 * chars // total_chars
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--transcricao", default="saida/transcricao.md")
     ap.add_argument("--json", default="requisitos.json")
-    ap.add_argument("--saida", default="revisao.md")
+    ap.add_argument("--saida", default="falas-sem-citacao.md")
     ap.add_argument("--recorte", help="grava o recorte-chave neste arquivo (e não a revisão)")
     a = ap.parse_args()
     dados = json.loads(Path(a.json).read_text(encoding="utf-8"))
     if a.recorte:
-        n_cit, n_sinal = recorte(Path(a.transcricao), dados, Path(a.recorte))
-        print(f"OK: recorte-chave com {n_cit} fala(s) citada(s) e {n_sinal} não citada(s) com sinal. Gravado em {a.recorte}")
+        cont, n, total, pct = recorte(Path(a.transcricao), dados, Path(a.recorte))
+        print(f"OK: recorte-chave com {n} de {total} falas ({pct}% do texto): {cont['citada']} citada(s), "
+              f"{cont['não citada']} não citada(s) com sinal. Gravado em {a.recorte}")
         return
     pontos = nao_citadas(Path(a.transcricao), dados)
     termos = [p for p in dados.get("pendencias", []) if p.get("tipo") == "Termo a verificar"]
-    o = ["# Revisão do analista", "",
+    o = ["# Falas sem citação e termos a verificar", "",
          "## Termos que podem ser erro de transcrição", ""]
     o += [f"- {p.get('descricao', '')}" for p in termos] or ["- Nenhum termo marcado pela IA."]
     o += ["", "## Falas importantes que nenhum item citou", "",

@@ -15,7 +15,7 @@ Transcrição do Meet (.txt ou .docx)
   -> [Gemini]  Uma conversa, três turnos: 1) requisitos e pendências  2) critérios de aceite  3) escopo e cobertura
   -> [script]  Depois de cada turno: acha a fala de cada trecho citado e confere; o que falhar volta para o Gemini
   -> [script]  Documento padrão (Markdown e Word) montado a partir do JSON conferido, sem IA
-  -> [analista] Revisão pelo Anexo A e pela revisao.md
+  -> [analista] Revisão pelo Anexo A e pelo falas-sem-citacao.md
 ```
 
 Por que assim:
@@ -41,7 +41,7 @@ Uma regra resumida com o sentido trocado, mas citando a fala correta, passa. Por
 | `anonimizar.py` | Privacidade antes de qualquer envio; no fim devolve os termos reais numa cópia do documento (`--restaurar`) |
 | `resolver_evidencias.py` | Troca cada trecho citado pelo ID e horário da fala |
 | `validar_rastreabilidade.py` | Confere IDs, horários, citações, listas fechadas e a coerência do JSON (critério aponta para requisito existente, requisito em aberto tem pendência) |
-| `buscar_pontos_chave.py` | Rede de segurança: lista falas com número, prazo, negação ou decisão que nenhum item citou (`revisao.md`) |
+| `buscar_pontos_chave.py` | Rede de segurança: lista falas com número, prazo, negação ou decisão que nenhum item citou (`falas-sem-citacao.md`) |
 | `gerar_documento.py` | Monta o documento padrão a partir do JSON |
 | `exportar_docx.py` | Markdown para Word (LibreOffice ou, no Windows, o próprio Word) |
 | `gemini/passo.py` | Chama os scripts na ordem certa depois de cada turno |
@@ -93,7 +93,7 @@ Na pasta da análise:
 
 - `levantamento-requisitos.md` e `.docx`: o documento padrão (seções 1 a 6 e Anexos A a D, este com o texto de cada fala citada);
 - `levantamento-requisitos-nomes-reais.md` e `.docx`: a mesma coisa com os termos sigilosos de volta (uso interno);
-- `revisao.md`: termos que podem ser erro de transcrição e falas importantes que nenhum item citou;
+- `falas-sem-citacao.md`: termos que podem ser erro de transcrição e falas importantes que nenhum item citou;
 - `validacao.md`: resultado da conferência;
 - `requisitos.json`: os três turnos juntos e conferidos.
 
@@ -125,7 +125,7 @@ preparar_transcricao.py          etapa 0 (numeração e limpeza)
 anonimizar.py               privacidade (e devolução dos termos reais no fim)
 resolver_evidencias.py      trecho citado -> [T-XXX] [horário]
 validar_rastreabilidade.py  conferência
-buscar_pontos_chave.py      falas importantes sem citação (revisao.md)
+buscar_pontos_chave.py      falas importantes sem citação (falas-sem-citacao.md)
 gerar_documento.py          JSON -> documento padrão
 exportar_docx.py            Markdown -> Word
 demo.py, sistema.py         modo ao vivo (Windows e Linux)

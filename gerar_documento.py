@@ -19,7 +19,7 @@ pelo resolvedor e pelo validador, então o documento não pode inventar regra, v
   Anexo E  Revisão independente (só quando a etapa opcional de revisão rodou): apontamentos para o analista
 
 Uso:  python gerar_documento.py requisitos.json [--saida levantamento-requisitos.md]
-                                 [--validacao validacao.md] [--revisao revisao.md] [--transcricao saida/transcricao.md]
+                                 [--validacao validacao.md] [--revisao falas-sem-citacao.md] [--transcricao saida/transcricao.md]
 Sem dependências externas.
 """
 
@@ -221,7 +221,7 @@ def montar(d, validacao=None, revisao=None, transcricao=None):
         m = re.search(r"(\d+) fala\(s\) com número", revisao)
         if m:
             o.append(f"- {m.group(1)} fala(s) com número, prazo, negação ou decisão não foram citadas por nenhum item: "
-                     "confira a lista em `revisao.md`.")
+                     "confira a lista em `falas-sem-citacao.md`.")
 
     # Anexo E (só quando a revisão independente rodou): apontamentos, sem mudar os itens
     aps = d.get("apontamentos_revisao")

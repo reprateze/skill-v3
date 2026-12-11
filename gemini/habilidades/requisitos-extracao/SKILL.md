@@ -10,7 +10,7 @@ description: "Extrai requisitos da transcrição de uma reunião (Google Meet) p
 - **A resposta vem em três turnos, na mesma conversa:**
   - **Turno 1** (pedido inicial): contexto, objetivo, requisitos e pendências.
   - **Turno 2** (quando o usuário pedir): critérios de aceite dos requisitos do turno 1.
-  - **Turno 3** (quando o usuário pedir): escopo e cobertura do roteiro.
+  - **Turno 3** (quando o usuário pedir): escopo, cobertura do roteiro e falas importantes que ficaram de fora.
 - **Formato de cada resposta:** a linha `ARQUIVO: turno-N.json` e, logo abaixo, um bloco de código ```json com um JSON válido. Nenhum texto antes; depois do bloco, no máximo uma linha curta. Nunca abrevie com `...` nem escreva "(demais itens iguais)".
 - **Resposta longa demais:** divida em **vários blocos de código**, cada um com a mesma linha `ARQUIVO: turno-N.json` e cada um **um JSON completo e válido** com parte da lista (ex.: requisitos RF-01 a RF-15 num bloco, RF-16 em diante no seguinte). Nunca corte um objeto no meio. Se nem assim couber, termine num bloco completo, escreva `CONTINUA` fora do bloco e, quando o usuário disser "continue", siga do próximo item.
 - **Ciclo de correção:** se o usuário colar um relatório do script ("Evidências não resolvidas" ou "Validação de rastreabilidade"), corrija **somente** o que foi apontado e devolva o **JSON completo daquele turno** de novo, no mesmo formato.
@@ -105,10 +105,15 @@ description: "Extrai requisitos da transcrição de uma reunião (Google Meet) p
 }
 ```
 
-# Turno 3: escopo e cobertura do roteiro
+# Turno 3: escopo, cobertura do roteiro e falas que ficaram de fora
 - `escopo`: o que está no escopo e como a entrega foi fatiada (`Escopo previsto`), o que foi excluído (`Fora do escopo`), o que foi adiado (`Fase 2`), assuntos fora do roteiro registrados como contexto (`Fora do roteiro`) e o que já foi resolvido na reunião (`Já encaminhado/esclarecido`).
 - `cobertura_roteiro`: com roteiro, uma linha por pergunta (`P1`, `P2`...). Para `Parcial` e `Não abordada`, escreva o que faltou e **uma pergunta de follow-up** para o analista levar ao cliente (uma pergunta, nunca uma regra presumida). Sem roteiro, use `[]`.
 - Evidências obrigatórias em tudo, menos na cobertura `Não abordada` (use `[]`).
+
+**Falas importantes que o turno 1 não citou**
+- Releia a reunião procurando as falas com número, prazo, negação ou decisão que nenhum item do turno 1 citou. Se uma delas trouxer regra, valor, prazo, exceção ou decisão que **nenhum item** do turno 1 cobre, registre em `pendencias` uma pendência do tipo `Dúvida`, com `requisito` `null` (ou o ID do requisito relacionado), descrição começando por "Possível requisito não extraído:" e a evidência da fala. Não crie requisito novo: quem decide é o analista.
+- Se a fala só repete o que já está num item, ou é conversa sem conteúdo de requisito, ignore.
+
 
 ```json
 {
@@ -118,6 +123,11 @@ description: "Extrai requisitos da transcrição de uma reunião (Google Meet) p
   ],
   "cobertura_roteiro": [
     {"pergunta": "P9", "cobertura": "Não abordada", "o_que_faltou": "Quem aprova reembolso acima do teto.", "pergunta_follow_up": "Quem aprova um reembolso acima do teto e em quanto tempo?", "evidencias": []}
+  ],
+  "pendencias": [
+    {"tipo": "Dúvida", "responsavel": "A definir", "requisito": null,
+     "descricao": "Possível requisito não extraído: foi citado que reembolso internacional usa o câmbio do dia da despesa.",
+     "impacto": "Se confirmado, vira requisito novo.", "evidencias": [{"trecho": "internacional usa o câmbio do dia"}]}
   ]
 }
 ```

@@ -18,6 +18,6 @@
 3. Turno 1 ao vivo no Gemini. Se algo der errado (demora, resposta cortada, habilidade não ativou), em outro terminal:
    `python demo.py gravada`. O terminal principal percebe e segue.
 4. Turnos 2 e 3 do mesmo jeito.
-5. O Word abre sozinho. Mostre o Anexo A, a `revisao.md` e uma referência `[T-XXX]` levando à fala na transcrição.
+5. O Word abre sozinho. Mostre o Anexo A, o `falas-sem-citacao.md` e uma referência `[T-XXX]` levando à fala na transcrição.
 
 Para recomeçar do zero, rode `python demo.py exemplo` de novo: a análise de exemplo é apagada e refeita.
