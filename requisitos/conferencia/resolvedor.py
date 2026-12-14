@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-resolver_evidencias.py — troca trechos literais de fala pelo ID e horário da fala.
+requisitos.conferencia.resolvedor — troca trechos literais de fala pelo ID e horário da fala.
 
 A IA não copia IDs à mão. Em vez disso, escrevem a evidência como
 um TRECHO LITERAL da fala, e este script encontra a fala que contém o trecho e põe
@@ -22,8 +22,8 @@ Regras de busca:
   - se não aparecer em nenhum, o script mostra a fala mais parecida.
 
 Uso:
-  python resolver_evidencias.py rascunho.md --base saida/transcricao.md --saida final.md
-  python resolver_evidencias.py rascunho/turno-1.json --base saida/transcricao.md --saida turno-1.json
+  python -m requisitos.conferencia.resolvedor rascunho.md --base saida/transcricao.md --saida final.md
+  python -m requisitos.conferencia.resolvedor rascunho/turno-1.json --base saida/transcricao.md --saida turno-1.json
 
 Código de saída: 0 se tudo foi resolvido (e a saída foi gravada); 1 se houve trecho não
 encontrado ou ambíguo (a saída NÃO é gravada; o relatório diz o que corrigir).

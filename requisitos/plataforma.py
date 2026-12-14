@@ -1,5 +1,5 @@
 """
-sistema.py — o que muda entre Windows e Linux, num lugar só: área de transferência, abrir arquivo,
+requisitos.plataforma — o que muda entre Windows e Linux, num lugar só: área de transferência, abrir arquivo,
 pasta de downloads, tecla Enter sem travar e acentos no terminal.
 
 Sem dependências externas. No Windows usa o PowerShell (já vem instalado) para copiar e colar.

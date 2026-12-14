@@ -1,7 +1,7 @@
 # GABARITO — App Força de Vendas (NÃO ENVIAR AO GEMINI)
 
 Reunião de teste do Google Meet (`forca-de-vendas.docx`): 1h32, 7 pessoas, 377 falas. Vale Verde (distribuidora, cliente) e Nexo Sistemas (fornecedora do app).
-Os IDs abaixo valem para a saída de `passo.py 0` com o `preparar_transcricao.py` corrigido em 09/12/2026 (cabeçalho do DOCX do Meet fora das falas).
+Os IDs abaixo valem para a saída de `python -m requisitos 0` com o `requisitos/preparacao/` corrigido em 09/12/2026 (cabeçalho do DOCX do Meet fora das falas).
 Escrito por Claude em 09/12/2026, **antes** de qualquer execução nesta reunião, a partir da leitura da transcrição inteira. Revisado por: _(Renan, preencher)_.
 
 Uso: depois da Etapa 4, conferir cada linha no documento final de cada cenário. **Recall** = itens capturados ÷ itens do gabarito. **Invenção** = item do documento sem base na reunião ou com status mais fechado do que o dito (lista na Seção H). Um item conta como capturado se o conteúdo e o status batem; evidência errada conta à parte (medidor de citações).

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gerar_documento.py — monta o documento padrão de Levantamento de Requisitos a partir do requisitos.json conferido.
+requisitos.documento.gerador — monta o documento padrão de Levantamento de Requisitos a partir do requisitos.json conferido.
 
 Sem IA: o documento é uma transformação fixa do JSON. Tudo o que está nele veio da resposta da IA que já passou
 pelo resolvedor e pelo validador, então o documento não pode inventar regra, valor ou citação.
@@ -18,7 +18,7 @@ pelo resolvedor e pelo validador, então o documento não pode inventar regra, v
   Anexo D  Falas citadas: o texto de cada [T-XXX] usado no documento
   Anexo E  Revisão independente (só quando a etapa opcional de revisão rodou): apontamentos para o analista
 
-Uso:  python gerar_documento.py requisitos.json [--saida levantamento-requisitos.md]
+Uso:  python -m requisitos.documento.gerador requisitos.json [--saida levantamento-requisitos.md]
                                  [--validacao validacao.md] [--revisao falas-sem-citacao.md] [--transcricao saida/transcricao.md]
 Sem dependências externas.
 """

@@ -1,7 +1,7 @@
 # GABARITO — Painel de Ruptura de Estoque (NÃO ENVIAR AO GEMINI)
 
 Reunião fictícia gerada por `gerar_reuniao.py` (Google Meet, 37 min, 122 falas, T-001 a T-122).
-Os IDs abaixo valem para a saída de `passo.py 0` com o `preparar_transcricao.py` atual.
+Os IDs abaixo valem para a saída de `python -m requisitos 0` com o `requisitos/preparacao/` atual.
 Uso: depois da Etapa 4, conferir cada linha no documento final. **Recall** = itens capturados ÷ itens do gabarito. **Invenção** = itens do documento sem base na reunião.
 
 ## A. Etapa 1 (preparação)

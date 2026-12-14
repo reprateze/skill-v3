@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-buscar_pontos_chave.py — rede de segurança para o analista: falas importantes que nenhum item citou.
+requisitos.conferencia.pontos_chave — rede de segurança para o analista: falas importantes que nenhum item citou.
 
 A IA lê a reunião uma vez. Para não depender só dela, este script procura, sem IA, as falas com número,
 prazo/data, negação forte ou decisão que NENHUM item do requisitos.json usou como evidência, e grava a lista
@@ -11,8 +11,8 @@ Com --recorte, monta também o recorte-chave (usado no fluxo de etapas separadas
 citou e as falas importantes que ela não citou, no mesmo formato da transcrição. A etapa de consolidação recebe
 o recorte no lugar da reunião inteira.
 
-Uso:  python buscar_pontos_chave.py --transcricao saida/transcricao.md --json requisitos.json [--saida falas-sem-citacao.md]
-      python buscar_pontos_chave.py --transcricao saida/transcricao.md --json etapa-1.json --recorte recorte-chave.md
+Uso:  python -m requisitos.conferencia.pontos_chave --transcricao saida/transcricao.md --json requisitos.json [--saida falas-sem-citacao.md]
+      python -m requisitos.conferencia.pontos_chave --transcricao saida/transcricao.md --json etapa-1.json --recorte recorte-chave.md
 Sem dependências externas.
 """
 

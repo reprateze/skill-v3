@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-anonimizar.py — tira nomes de pessoas, empresas e dados pessoais da transcrição ANTES de qualquer envio ao Gemini.
+requisitos.preparacao.anonimizacao — tira nomes de pessoas, empresas e dados pessoais da transcrição ANTES de qualquer envio ao Gemini.
 
-Roda no computador, depois da Etapa 0 (preparar_transcricao.py) e antes de qualquer envio à IA. Usa dois arquivos que o analista
+Roda no computador, depois da Etapa 0 (requisitos.preparacao.transcricao) e antes de qualquer envio à IA. Usa dois arquivos que o analista
 preenche na pasta da análise:
   participantes.md   papel/área de cada pessoa (ex.: "Diretor Comercial (Vale Verde)")
   sigilosos.txt      termos sigilosos, um por linha: "Vale Verde => EMPRESA_CLIENTE" (ou só "Vale Verde")
@@ -16,9 +16,9 @@ O que ele troca, em todas as falas, no nome da reunião e no participantes.md:
 Os originais e a tabela de correspondência ficam em privado/ (nunca anexe essa pasta no Gemini).
 Rodar de novo recomeça dos originais: dá para corrigir o sigilosos.txt e repetir.
 
-Uso:  python anonimizar.py PASTA_DA_ANALISE              anonimiza (saida/ passa a ser a versão anonimizada)
-      python anonimizar.py PASTA --sugerir               só grava o sigilosos.txt com sugestões (a Etapa 0 já faz)
-      python anonimizar.py PASTA --restaurar ARQ.md      grava ARQ-nomes-reais.md com os termos sigilosos de volta
+Uso:  python -m requisitos.preparacao.anonimizacao PASTA_DA_ANALISE              anonimiza (saida/ passa a ser a versão anonimizada)
+      python -m requisitos.preparacao.anonimizacao PASTA --sugerir               só grava o sigilosos.txt com sugestões (a Etapa 0 já faz)
+      python -m requisitos.preparacao.anonimizacao PASTA --restaurar ARQ.md      grava ARQ-nomes-reais.md com os termos sigilosos de volta
 Sem dependências externas.
 """
 
@@ -30,8 +30,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import preparar_transcricao as pb  # noqa: E402
+from requisitos.preparacao import transcricao as pb
 
 RE_EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 RE_CNPJ = re.compile(r"\b\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\b")
@@ -205,7 +204,7 @@ def anonimizar(pasta: Path):
         blocos.append(nb)
     nome = trocar(dados["reuniao"], regras, Counter())
     avisos = [trocar(a, regras, Counter()) for a in dados.get("avisos", [])]
-    avisos.append("Transcrição anonimizada no computador (anonimizar.py): falantes pelo papel, termos sigilosos "
+    avisos.append("Transcrição anonimizada no computador: falantes pelo papel, termos sigilosos "
                   "como <MARCADOR>, e-mail/telefone/CPF/CNPJ trocados.")
 
     mantidos, removidos = pb.gravar(saida, nome, blocos, avisos)

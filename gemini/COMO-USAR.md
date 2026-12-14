@@ -18,11 +18,11 @@ cada arquivo baixado. Na mão, os passos são estes:
 
 | Passo | Onde | O que fazer |
 |---|---|---|
-| 0 | terminal | `python gemini/passo.py 0 reuniao.txt --nome "Nome da reunião"` (se tiver roteiro, salve como `execucao-gemini/roteiro.md` antes) |
-| Privacidade | você | Preencha `participantes.md` (papel de cada pessoa) e `sigilosos.txt`; depois `python gemini/passo.py anonimizar` |
-| Turno 1 | Gemini, conversa nova | Anexe os arquivos de `enviar/` e peça: `@requisitos-extracao Extraia os requisitos desta reunião. Turno 1: contexto, objetivo, requisitos e pendências.` Depois: `python gemini/passo.py 1 resposta.txt` |
-| Turno 2 | mesma conversa | `Turno 2: agora os critérios de aceite de todos os requisitos do turno 1.` Depois: `python gemini/passo.py 2 resposta.txt` |
-| Turno 3 | mesma conversa | `Turno 3: agora o escopo e a cobertura do roteiro.` Depois: `python gemini/passo.py 3 resposta.txt` (gera o documento) |
+| 0 | terminal | `python -m requisitos 0 reuniao.txt --nome "Nome da reunião"` (se tiver roteiro, salve como `execucao-gemini/roteiro.md` antes) |
+| Privacidade | você | Preencha `participantes.md` (papel de cada pessoa) e `sigilosos.txt`; depois `python -m requisitos anonimizar` |
+| Turno 1 | Gemini, conversa nova | Anexe os arquivos de `enviar/` e peça: `@requisitos-extracao Extraia os requisitos desta reunião. Turno 1: contexto, objetivo, requisitos e pendências.` Depois: `python -m requisitos 1 resposta.txt` |
+| Turno 2 | mesma conversa | `Turno 2: agora os critérios de aceite de todos os requisitos do turno 1.` Depois: `python -m requisitos 2 resposta.txt` |
+| Turno 3 | mesma conversa | `Turno 3: agora o escopo e a cobertura do roteiro.` Depois: `python -m requisitos 3 resposta.txt` (gera o documento) |
 
 Dicas que vieram dos testes:
 
@@ -32,13 +32,13 @@ Dicas que vieram dos testes:
 
 ## Quando der erro
 
-O `passo.py` grava `correcao.txt` e já copia o texto. Cole na **mesma conversa**, pegue a nova resposta e rode o mesmo
+O fluxo grava `correcao.txt` e já copia o texto. Cole na **mesma conversa**, pegue a nova resposta e rode o mesmo
 comando de novo. Esse ciclo é normal: é a conferência fazendo o papel de trava.
 
 ## Resposta longa
 
 A habilidade pede que o Gemini divida uma resposta longa em vários blocos de código, cada um um JSON completo. O script junta
 sozinho. Se ainda assim ele escrever `CONTINUA`, diga "continue" e passe todos os pedaços:
-`python gemini/passo.py 1 r1.txt r2.txt`.
+`python -m requisitos 1 r1.txt r2.txt`.
 
-`python gemini/passo.py status` mostra em que passo você está.
+`python -m requisitos status` mostra em que passo você está.

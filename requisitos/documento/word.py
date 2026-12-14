@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Converte o levantamento-requisitos.md em .docx (Word), sem dependências Python.
 
-Caminho: Markdown -> HTML (conversor próprio, cobre o que o gerar_documento.py gera: títulos,
+Caminho: Markdown -> HTML (conversor próprio, cobre o que o requisitos.documento.gerador gera: títulos,
 tabelas, listas, negrito, `código`, linha horizontal) -> .docx pelo LibreOffice.
 
-Uso:  python exportar_docx.py levantamento-requisitos.md [--saida pasta]
+Uso:  python -m requisitos.documento.word levantamento-requisitos.md [--saida pasta]
 Quando houver o modelo de Word da empresa, trocar o CSS abaixo pelo estilo dele
 (ou passar o .docx gerado pelo modelo).
 """

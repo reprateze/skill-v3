@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-passo.py — faz a ponte entre a habilidade do Gemini (requisitos-extracao) e os scripts locais.
+requisitos.fluxo — faz a ponte entre a habilidade do Gemini (requisitos-extracao) e os scripts locais.
 
 O fluxo tem UMA conversa no Gemini, em três turnos. A IA lê a reunião uma vez:
   turno 1  contexto, objetivo, requisitos e pendências
@@ -14,13 +14,13 @@ Depois de cada turno, este script:
   5. depois do turno 3: grava requisitos.json, falas-sem-citacao.md, validacao.md e o documento (Markdown e Word).
 
 Comandos (a resposta pode ser arquivo ou "-" para ler da entrada padrão):
-  python gemini/passo.py 0 TRANSCRICAO [--nome "Nome da reunião"]   Etapa 0 (script): numera e limpa
-  python gemini/passo.py anonimizar                                  depois de preencher participantes.md e sigilosos.txt
-  python gemini/passo.py 1 RESPOSTA...                              turno 1 (requisitos e pendências)
-  python gemini/passo.py 2 RESPOSTA...                              turno 2 (critérios de aceite)
-  python gemini/passo.py 3 RESPOSTA...                              turno 3 (escopo e cobertura) e documento final
-  python gemini/passo.py documento                                   remonta o documento a partir dos turnos aprovados
-  python gemini/passo.py status                                      o que já foi feito e o que falta
+  python -m requisitos 0 TRANSCRICAO [--nome "Nome da reunião"]   Etapa 0 (script): numera e limpa
+  python -m requisitos anonimizar                                  depois de preencher participantes.md e sigilosos.txt
+  python -m requisitos 1 RESPOSTA...                              turno 1 (requisitos e pendências)
+  python -m requisitos 2 RESPOSTA...                              turno 2 (critérios de aceite)
+  python -m requisitos 3 RESPOSTA...                              turno 3 (escopo e cobertura) e documento final
+  python -m requisitos documento                                   remonta o documento a partir dos turnos aprovados
+  python -m requisitos status                                      o que já foi feito e o que falta
 
 Privacidade: nada vai para o Gemini antes do "anonimizar" (nomes viram papéis, termos sigilosos viram <MARCADOR>).
 Os originais ficam em privado/ (nunca anexe). No fim sai também o documento com os termos reais (-nomes-reais).
@@ -39,15 +39,16 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-import sistema  # noqa: E402  (área de transferência e terminal, Windows ou Linux)
+from requisitos import plataforma as sistema  # noqa: E402  (área de transferência e terminal, Windows ou Linux)
+from requisitos.conferencia.respostas import blocos_json, juntar, so_erros  # noqa: E402
 
-PREPARAR = RAIZ / "preparar_transcricao.py"
-RESOLVER = RAIZ / "resolver_evidencias.py"
-VALIDAR = RAIZ / "validar_rastreabilidade.py"
-ANONIMIZAR = RAIZ / "anonimizar.py"
-PONTOS = RAIZ / "buscar_pontos_chave.py"
-DOCUMENTO = RAIZ / "gerar_documento.py"
-EXPORTAR = RAIZ / "exportar_docx.py"
+PREPARAR = "requisitos.preparacao.transcricao"
+RESOLVER = "requisitos.conferencia.resolvedor"
+VALIDAR = "requisitos.conferencia.validador"
+ANONIMIZAR = "requisitos.preparacao.anonimizacao"
+PONTOS = "requisitos.conferencia.pontos_chave"
+DOCUMENTO = "requisitos.documento.gerador"
+EXPORTAR = "requisitos.documento.word"
 LIMITE_TESTADO_SEG = 2 * 3600  # acima disso o fluxo funciona, mas não foi medido contra gabarito
 
 HABILIDADE = "requisitos-extracao"
@@ -59,7 +60,6 @@ TURNOS = {
 SAIDAS_FINAIS = ("requisitos.json", "validacao.md", "falas-sem-citacao.md", "levantamento-requisitos.md",
                  "levantamento-requisitos.docx", "levantamento-requisitos-nomes-reais.md",
                  "levantamento-requisitos-nomes-reais.docx")
-RE_FENCE = re.compile(r"^(`{3,})[^\n]*\n(.*?)^\1[ \t]*$", re.M | re.S)
 
 MSG_CORRECAO = (
     "O script local apontou problemas no turno {n}. Corrija SOMENTE os itens abaixo, copiando os trechos "
@@ -93,8 +93,15 @@ class Fluxo:
             print("    (sem roteiro.* na pasta: a cobertura do roteiro fica vazia)")
 
 
+# Roda um módulo do pacote como programa. "-I" isola: nada da pasta da análise (que tem arquivos baixados) é
+# importado por engano; por isso a raiz do projeto entra no caminho de import aqui, e não pela pasta atual.
+_INICIO = ("import runpy, sys; sys.path.insert(0, %r); m = sys.argv.pop(1); "
+           "runpy.run_module(m, run_name='__main__', alter_sys=True)" % str(RAIZ))
+
+
 def rodar(cmd, cwd):
-    r = subprocess.run([sys.executable, "-I", "-X", "utf8"] + [str(c) for c in cmd], cwd=cwd,
+    """cmd = [módulo, argumentos...], ex.: [VALIDAR, "--base", "saida/falas.json"]."""
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", _INICIO] + [str(c) for c in cmd], cwd=cwd,
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode, (r.stdout + r.stderr).strip()
 
@@ -116,68 +123,12 @@ def ler_respostas(caminhos, f: Fluxo, rotulo):
     return textos
 
 
-def blocos_json(textos):
-    """Devolve (lista de dicts, erro). Cada bloco de código deve ser um JSON completo; se um bloco foi cortado no
-    meio (CONTINUA), tenta juntá-lo com o seguinte."""
-    crus = []
-    for t in textos:
-        fechados = list(RE_FENCE.finditer(t))
-        achados = [m.group(2) for m in fechados]
-        resto = t[fechados[-1].end():] if fechados else t
-        aberto = re.search(r"^`{3,}[^\n]*\n(.*)\Z", resto, re.M | re.S)
-        if aberto:  # último bloco sem a cerca de fechamento: resposta cortada (ou continua no próximo pedaço)
-            achados.append(aberto.group(1))
-        elif not fechados:  # copiou sem as cercas ```
-            ini, fim = t.find("{"), t.rfind("}")
-            achados = [t[ini:fim + 1]] if ini >= 0 and fim > ini else []
-        crus += [a for a in achados if a.strip()]
-    if not crus:
-        return [], "Não achei nenhum JSON na resposta. Confira se copiou ou baixou a resposta inteira."
-    dicts, pendente = [], ""
-    for c in crus:
-        pendente += c
-        try:
-            d = json.loads(pendente)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(d, dict):
-            return [], "O JSON da resposta não é um objeto { ... }."
-        dicts.append(d)
-        pendente = ""
-    if pendente:
-        try:
-            json.loads(pendente)
-        except json.JSONDecodeError as e:
-            return [], (f"O JSON está incompleto ou inválido ({e.msg}, linha {e.lineno}). Provavelmente a resposta foi "
-                        "cortada. Devolva o JSON do turno dividido em vários blocos de código, cada um completo e válido.")
-    return dicts, None
-
-
-def juntar(dicts):
-    """Listas se somam (requisitos de um bloco + do outro); o resto vale o primeiro que apareceu."""
-    out = {}
-    for d in dicts:
-        for k, v in d.items():
-            if isinstance(v, list):
-                out.setdefault(k, [])
-                out[k] += v
-            elif k not in out or out[k] in (None, "", {}):
-                out[k] = v
-    return out
-
-
 def correcao(f: Fluxo, n, relatorio: str):
     texto = MSG_CORRECAO.format(n=n) + relatorio.strip() + "\n"
     (f.p / "correcao.txt").write_text(texto, encoding="utf-8")
     copiou = " (já copiada para a área de transferência)" if sistema.copiar(texto) else ""
     print(f"\n!!! Deu erro. Cole na MESMA conversa do Gemini a mensagem de {f.p / 'correcao.txt'}{copiou}.")
     print("    Depois rode este mesmo comando de novo com a nova resposta.")
-
-
-def so_erros(relatorio_validador: str):
-    linhas = [l for l in relatorio_validador.splitlines() if l.startswith("| ERRO")]
-    return "# Validação de rastreabilidade (só os erros)\n| Nível | Arquivo | Linha | Problema |\n|---|---|---|---|\n" \
-        + "\n".join(linhas)
 
 
 def validar(f: Fluxo, arquivos, rotulo, extra=()):
@@ -232,7 +183,7 @@ def etapa0(f: Fluxo, a):
     print(f"\n>>> PRIVACIDADE (antes de qualquer envio ao Gemini), na pasta {f.p}:")
     print("    1. participantes.md: troque cada 'A confirmar' pelo papel/área da pessoa (ex.: Diretor Comercial (Empresa X))")
     print("    2. sigilosos.txt: tire o '# ' dos termos sigilosos (empresas, clientes, pessoas de fora) ou acrescente outros")
-    print("    Depois: python gemini/passo.py anonimizar")
+    print("    Depois: python -m requisitos anonimizar")
 
 
 def anonimizar(f: Fluxo, a):
@@ -242,7 +193,7 @@ def anonimizar(f: Fluxo, a):
         sys.exit(1)
     shutil.copy(f.saida / "transcricao.md", f.p / "transcricao.md")
     f.enviar([f.p / "transcricao.md", f.p / "participantes.md"] + f.roteiro())
-    print("    Depois: python gemini/passo.py 1 resposta.txt")
+    print("    Depois: python -m requisitos 1 resposta.txt")
 
 
 def turno(f: Fluxo, n, a):
@@ -250,7 +201,7 @@ def turno(f: Fluxo, n, a):
     for anterior in range(1, n):
         if not f.turno_ok(anterior):
             sys.exit(f"O turno {anterior} ainda não passou na conferência. Termine-o antes do turno {n}.")
-    dicts, erro = blocos_json(ler_respostas(a.args, f, f"turno-{n}"))
+    dicts, erro = blocos_json(unidade="turno", textos=ler_respostas(a.args, f, f"turno-{n}"))
     if erro:
         correcao(f, n, erro)
         return
@@ -303,14 +254,14 @@ def turno(f: Fluxo, n, a):
             (f.p / velho).unlink()
     if n < 3:
         print(f"\n>>> PRÓXIMO: na MESMA conversa do Gemini, peça o turno {n + 1} ({TURNOS[n + 1][0]}).")
-        print(f"    Depois: python gemini/passo.py {n + 1} resposta.txt")
+        print(f"    Depois: python -m requisitos {n + 1} resposta.txt")
         return
     documento(f, a)
 
 
 def documento(f: Fluxo, a):
     if not all(f.turno_ok(n) for n in TURNOS):
-        sys.exit("Faltam turnos aprovados: rode python gemini/passo.py status.")
+        sys.exit("Faltam turnos aprovados: rode python -m requisitos status.")
     (f.p / "requisitos.json").write_text(json.dumps(conjunto(f, 3), ensure_ascii=False, indent=2) + "\n",
                                          encoding="utf-8")
     cod, out = validar(f, ["requisitos.json"], "conjunto final", ["--saida-relatorio", "validacao.md"])
